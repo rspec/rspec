@@ -176,11 +176,20 @@ module RSpec
           # String lacks an `any?` method...
           return false unless actual.respond_to?(:any?)
 
+          # Some objects don't support iteration (e.g. Float, Time, etc.)
+          return false if non_iterable_range?(actual)
+
           actual.any? { |value| values_match?(expected_item, value) }
         end
 
         def count_enumerable(expected_item)
+          return actual.include?(expected_item) ? 1 : 0 if non_iterable_range?(actual)
           actual.count { |value| values_match?(expected_item, value) }
+        end
+
+        # Determines if actual is a range and contains elements that do not support iteration.
+        def non_iterable_range?(actual)
+          actual.is_a?(Range) && !actual.min.respond_to?(:succ)
         end
 
         def count_inclusions
