@@ -10,6 +10,7 @@ Bug Fixes:
 * Exclude examples matching any exclusion filter, rather than only those
   matching all of them, so several areas such as slow, flaky and legacy
   specs can be skipped at once. (Andrew Fader, rspec/rspec#358)
+* Ensure formatters properly close and reset output sync. (Ryan Ahearn, rspec/rspec#108)
 
 # 4.0.0.beta1 / 2026-02-18
 
