@@ -1,6 +1,12 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.7...3-13-maintenance)
 
+Bug Fixes:
+
+* Exclude examples matching any exclusion filter, rather than only those
+  matching all of them, so several areas such as slow, flaky and legacy
+  specs can be skipped at once. (Andrew Fader, rspec/rspec#358)
+
 ### 3.13.7 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.6...rspec-core-v3.13.7)
 
