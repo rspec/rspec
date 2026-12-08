@@ -1,6 +1,10 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.7...main)
 
+Breaking changes:
+
+* Support RR > 3.0, removes support for older versions. (Phil Pirozhkov, rspec/rspec#372)
+
 Bug Fixes:
 
 * Exclude examples matching any exclusion filter, rather than only those

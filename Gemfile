@@ -46,7 +46,7 @@ gem "rubocop", "~> 1.80" if RUBY_VERSION >= '3.3' && RUBY_ENGINE == 'ruby'
 gem 'flexmock', '~> 0.9.0'
 gem 'minitest', '~> 5.15'
 gem 'mocha', '~> 0.13.0'
-gem 'rr', "~> 1.0.4"
+gem 'rr', '~> 3.0'
 gem 'test-unit', '~> 3.0'
 
 eval File.read('Gemfile-custom') if File.exist?('Gemfile-custom')
