@@ -111,9 +111,9 @@ module RSpec
         @on_potential_false_positives = behavior
       end
 
-      # Configures RSpec to check predicate matchers to `be(true)` / `be(false)` (strict),
-      # or `be_truthy` / `be_falsey` (not strict).
-      # Historically, the default was `false`, but `true` is recommended.
+      # Configures RSpec to check the values returned by predicate matchers
+      # to be exactly true/false (strict), or truthy/falsey (not strict).
+      # Before RSpec 4, the default was `false`.
       #
       # @overload strict_predicate_matchers
       #   @return [Boolean]
