@@ -10,33 +10,33 @@ module RSpec
       end
 
       it 'includes the doubled module in errors for unexpected messages' do
-        o = instance_double("NonLoadedClass")
+        obj = instance_double("NonLoadedClass")
         expect {
-          o.foo
+          obj.foo
         }.to fail_including('InstanceDouble(NonLoadedClass)')
       end
 
       it 'allows any instance method to be stubbed' do
-        o = instance_double('NonloadedClass')
-        allow(o).to receive(:undefined_instance_method).with(:arg).and_return(true)
-        expect(o.undefined_instance_method(:arg)).to eq(true)
+        obj = instance_double('NonloadedClass')
+        allow(obj).to receive(:undefined_instance_method).with(:arg).and_return(true)
+        expect(obj.undefined_instance_method(:arg)).to eq(true)
       end
 
       it 'allows any instance method to be expected' do
-        o = instance_double("NonloadedClass")
+        obj = instance_double("NonloadedClass")
 
-        expect(o).to receive(:undefined_instance_method).
+        expect(obj).to receive(:undefined_instance_method).
                        with(:arg).
                        and_return(true)
 
-        expect(o.undefined_instance_method(:arg)).to eq(true)
+        expect(obj.undefined_instance_method(:arg)).to eq(true)
       end
 
       it 'handles classes that are materialized after mocking' do
         stub_const "A::B", Object.new
-        o = instance_double "A", :undefined_instance_method => true
+        obj = instance_double "A", :undefined_instance_method => true
 
-        expect(o.undefined_instance_method).to eq(true)
+        expect(obj.undefined_instance_method).to eq(true)
       end
 
       context 'for null objects' do
@@ -57,13 +57,13 @@ module RSpec
         before { class_double("NonLoadedClass").as_stubbed_const }
 
         it "treats the class as unloaded for `instance_double('NonLoadedClass')`" do
-          o = instance_double("NonLoadedClass")
-          allow(o).to receive(:undefined_method)
+          obj = instance_double("NonLoadedClass")
+          allow(obj).to receive(:undefined_method)
         end
 
         it "treats the class as unloaded for `instance_double(NonLoadedClass)`" do
-          o = instance_double(NonLoadedClass)
-          allow(o).to receive(:undefined_method)
+          obj = instance_double(NonLoadedClass)
+          allow(obj).to receive(:undefined_method)
         end
       end
     end

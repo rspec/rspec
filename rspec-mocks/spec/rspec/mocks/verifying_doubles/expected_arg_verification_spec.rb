@@ -10,13 +10,13 @@ module RSpec
       context "when doubling an unloaded class" do
         it 'allows any arguments' do
           expect(defined?(UnloadedClass)).to be_falsey
-          inst_dbl = instance_double("UnloadedClass")
+          dbl = instance_double("UnloadedClass")
 
           expect {
-            expect(inst_dbl).to receive(:message).with(:foo, :bar, :bazz)
+            expect(dbl).to receive(:message).with(:foo, :bar, :bazz)
           }.not_to raise_error
 
-          reset inst_dbl
+          reset dbl
         end
       end
 
