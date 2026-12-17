@@ -15,6 +15,10 @@ Breaking Changes:
   (Phil Pirozhkov, rspec/rspec-mocks#1410)
 * Fix stubbing of prepended-only methods. (Lin Jen-Shin, rspec/rspec-mocks#1218)
 
+Bug Fixes:
+
+* Issue an error when configuring the response with a block on a negative expectation. (Phil Pirozhkov, rspec/rspec#376)
+
 Note, 4.0.0.beta1 was released at the time of 3.13.7, and will contain contain bugfixes after that point.
 
 ### 3.13.9 / 2026-11-06
