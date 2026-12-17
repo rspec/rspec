@@ -293,8 +293,13 @@ module RSpec
       # @return [MessageExpectation] self, to support further chaining.
       # @example
       #   expect(car).to receive(:stop).never
-      def never
+      def never(&block)
         error_generator.raise_double_negation_error("expect(obj)") if negative?
+
+        if block || implementation.inner_action
+          raise "Implementation blocks are not supported with negative message expectations"
+        end
+
         @expected_received_count = 0
         self
       end
@@ -693,6 +698,11 @@ module RSpec
 
         def inner_implementation_action=(action)
           return unless action
+
+          if negative?
+            raise "Implementation blocks are not supported with negative message expectations"
+          end
+
           warn_about_stub_override if implementation.inner_action
           implementation.inner_action = action
         end

@@ -120,6 +120,26 @@ module RSpec
         }.to raise_error(/not supported/)
       end
 
+      it "raises when a block implementation is given to a negative expectation" do
+        expectation_error = /Implementation blocks are not supported with negative message expectations/
+
+        expect {
+          expect(@double).not_to receive(:do_something) { 1 }
+        }.to raise_error(expectation_error)
+
+        expect {
+          expect(@double).not_to receive(:do_something).with(1) { 1 }
+        }.to raise_error(expectation_error)
+
+        expect {
+          expect(@double).to receive(:do_something) { 1 }.never
+        }.to raise_error(expectation_error)
+
+        expect {
+          expect(@double).to receive(:do_something).never { 1 }
+        }.to raise_error(expectation_error)
+      end
+
       it "passes when receiving message specified as not to be received with different args" do
         expect(@double).not_to receive(:message).with("unwanted text")
         expect(@double).to receive(:message).with("other text")
