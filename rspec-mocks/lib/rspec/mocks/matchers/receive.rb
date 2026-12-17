@@ -57,7 +57,7 @@ module RSpec
 
         own_methods = (instance_methods - superclass.instance_methods)
         MessageExpectation.public_instance_methods(false).each do |method|
-          next if own_methods.include?(method)
+          next if own_methods.include?(method) || [:inspect, :to_s].include?(method)
 
           define_method(method) do |*args, &block|
             @recorded_customizations << ExpectationCustomization.new(method, args, block)

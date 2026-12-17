@@ -127,5 +127,9 @@ module RSpec
       autoload :ReceiveMessageChain, "rspec/mocks/matchers/receive_message_chain"
       autoload :ReceiveMessages,     "rspec/mocks/matchers/receive_messages"
     end
+
+    RSpec::Support.register_matcher_definition do |object|
+      Matchers::Matcher === object
+    end
   end
 end

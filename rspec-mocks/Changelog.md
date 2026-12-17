@@ -15,6 +15,11 @@ Breaking Changes:
   (Phil Pirozhkov, rspec/rspec-mocks#1410)
 * Fix stubbing of prepended-only methods. (Lin Jen-Shin, rspec/rspec-mocks#1218)
 
+Bug Fixes:
+
+* Fix error message when the receive matcher is used with a block expectation
+  (Phil Pirozhkov, rspec/rspec#377)
+
 Note, 4.0.0.beta1 was released at the time of 3.13.7, and will contain contain bugfixes after that point.
 
 ### 3.13.9 / 2026-11-06
