@@ -199,24 +199,24 @@ module RSpec
         end
 
         context "counts" do
-          let(:the_dbl) { double(:expected_method => nil) }
+          let(:dbl) { double(:expected_method => nil) }
 
           before do
-            the_dbl.expected_method(:one)
-            the_dbl.expected_method(:two)
-            the_dbl.expected_method(:one)
+            dbl.expected_method(:one)
+            dbl.expected_method(:two)
+            dbl.expected_method(:one)
           end
 
           context "when constrained by `with`" do
             it 'only considers the calls with matching args' do
-              expect(the_dbl).to have_received(:expected_method).with(:one).twice
-              expect(the_dbl).to have_received(:expected_method).with(:two).once
+              expect(dbl).to have_received(:expected_method).with(:one).twice
+              expect(dbl).to have_received(:expected_method).with(:two).once
             end
 
             context "when the message is received without any args matching" do
               it 'includes unmatched args in the error message' do
                 _expect {
-                  expect(the_dbl).to have_received(:expected_method).with(:three).once
+                  expect(dbl).to have_received(:expected_method).with(:three).once
                 }.to fail_including("expected: (:three)",
                                     "got:", "(:one) (2 times)",
                                     "(:two) (1 time)")
@@ -226,7 +226,7 @@ module RSpec
             context "when the message is received too many times" do
               it 'includes the counts of calls with matching args in the error message' do
                 _expect {
-                  expect(the_dbl).to have_received(:expected_method).with(:one).once
+                  expect(dbl).to have_received(:expected_method).with(:one).once
                 }.to fail_including("expected: 1 time", "received: 2 times")
               end
             end
@@ -234,7 +234,7 @@ module RSpec
             context "when the message is received too few times" do
               it 'includes the counts of calls with matching args in the error message' do
                 _expect {
-                  expect(the_dbl).to have_received(:expected_method).with(:two).twice
+                  expect(dbl).to have_received(:expected_method).with(:two).twice
                 }.to fail_including("expected: 2 times", "received: 1 time")
               end
             end
@@ -291,58 +291,58 @@ module RSpec
 
           context "exactly" do
             it 'passes when the message was received the given number of times' do
-              expect(the_dbl).to have_received(:expected_method).exactly(3).times
+              expect(dbl).to have_received(:expected_method).exactly(3).times
             end
 
             it 'fails when the message was received more times than expected' do
               _expect {
-                expect(the_dbl).to have_received(:expected_method).exactly(1).time
+                expect(dbl).to have_received(:expected_method).exactly(1).time
               }.to raise_error(/expected: 1 time.*received: 3 times/m)
               _expect {
-                expect(the_dbl).to have_received(:expected_method).exactly(2).times
+                expect(dbl).to have_received(:expected_method).exactly(2).times
               }.to raise_error(/expected: 2 times.*received: 3 times/m)
               _expect {
-                the_dbl.expected_method
-                the_dbl.expected_method
-                expect(the_dbl).to have_received(:expected_method).exactly(2).times
+                dbl.expected_method
+                dbl.expected_method
+                expect(dbl).to have_received(:expected_method).exactly(2).times
               }.to raise_error(/expected: 2 times.*received: 5 times/m)
             end
 
             it 'fails when the message was received fewer times' do
               _expect {
-                expect(the_dbl).to have_received(:expected_method).exactly(4).times
+                expect(dbl).to have_received(:expected_method).exactly(4).times
               }.to raise_error(/expected: 4 times.*received: 3 times/m)
             end
           end
 
           context 'at_least' do
             it 'passes when the message was received the given number of times' do
-              expect(the_dbl).to have_received(:expected_method).at_least(3).times
+              expect(dbl).to have_received(:expected_method).at_least(3).times
             end
 
             it 'passes when the message was received more times' do
-              expect(the_dbl).to have_received(:expected_method).at_least(2).times
+              expect(dbl).to have_received(:expected_method).at_least(2).times
             end
 
             it 'fails when the message was received fewer times' do
               _expect {
-                expect(the_dbl).to have_received(:expected_method).at_least(4).times
+                expect(dbl).to have_received(:expected_method).at_least(4).times
               }.to raise_error(/expected: at least 4 times.*received: 3 times/m)
             end
           end
 
           context 'at_most' do
             it 'passes when the message was received the given number of times' do
-              expect(the_dbl).to have_received(:expected_method).at_most(3).times
+              expect(dbl).to have_received(:expected_method).at_most(3).times
             end
 
             it 'passes when the message was received fewer times' do
-              expect(the_dbl).to have_received(:expected_method).at_most(4).times
+              expect(dbl).to have_received(:expected_method).at_most(4).times
             end
 
             it 'fails when the message was received more times' do
               _expect {
-                expect(the_dbl).to have_received(:expected_method).at_most(2).times
+                expect(dbl).to have_received(:expected_method).at_most(2).times
               }.to raise_error(/expected: at most 2 times.*received: 3 times/m)
             end
           end
@@ -438,125 +438,125 @@ module RSpec
         end
 
         context 'ordered' do
-          let(:the_dbl) { double :one => 1, :two => 2, :three => 3 }
+          let(:dbl) { double :one => 1, :two => 2, :three => 3 }
 
           it 'passes when the messages were received in order' do
-            the_dbl.one
-            the_dbl.two
+            dbl.one
+            dbl.two
 
-            expect(the_dbl).to have_received(:one).ordered
-            expect(the_dbl).to have_received(:two).ordered
+            expect(dbl).to have_received(:one).ordered
+            expect(dbl).to have_received(:two).ordered
           end
 
           it 'passes with exact receive counts when received in order' do
-            3.times { the_dbl.one }
-            2.times { the_dbl.two }
-            the_dbl.three
+            3.times { dbl.one }
+            2.times { dbl.two }
+            dbl.three
 
-            expect(the_dbl).to have_received(:one).thrice.ordered
-            expect(the_dbl).to have_received(:two).twice.ordered
-            expect(the_dbl).to have_received(:three).once.ordered
+            expect(dbl).to have_received(:one).thrice.ordered
+            expect(dbl).to have_received(:two).twice.ordered
+            expect(dbl).to have_received(:three).once.ordered
           end
 
           it 'passes with at most receive counts when received in order', :ordered_and_vague_counts_unsupported do
-            the_dbl.one
-            the_dbl.one
-            the_dbl.two
+            dbl.one
+            dbl.one
+            dbl.two
 
-            expect(the_dbl).to have_received(:one).at_most(3).times.ordered
-            expect(the_dbl).to have_received(:one).at_most(:thrice).times.ordered
-            expect(the_dbl).to have_received(:two).once.ordered
+            expect(dbl).to have_received(:one).at_most(3).times.ordered
+            expect(dbl).to have_received(:one).at_most(:thrice).times.ordered
+            expect(dbl).to have_received(:two).once.ordered
           end
 
           it 'passes with at least receive counts when received in order', :ordered_and_vague_counts_unsupported do
-            the_dbl.one
-            the_dbl.one
-            the_dbl.two
+            dbl.one
+            dbl.one
+            dbl.two
 
-            expect(the_dbl).to have_received(:one).at_least(1).time.ordered
-            expect(the_dbl).to have_received(:two).once.ordered
+            expect(dbl).to have_received(:one).at_least(1).time.ordered
+            expect(dbl).to have_received(:two).once.ordered
           end
 
           it 'fails with exact receive counts when received out of order' do
-            the_dbl.one
-            the_dbl.two
-            the_dbl.one
+            dbl.one
+            dbl.two
+            dbl.one
 
             _expect {
-              expect(the_dbl).to have_received(:one).twice.ordered
-              expect(the_dbl).to have_received(:two).once.ordered
+              expect(dbl).to have_received(:one).twice.ordered
+              expect(dbl).to have_received(:two).once.ordered
             }.to raise_error(/received :two out of order/m)
           end
 
           it "fails with at most receive counts when received out of order", :ordered_and_vague_counts_unsupported do
-            the_dbl.one
-            the_dbl.two
-            the_dbl.one
+            dbl.one
+            dbl.two
+            dbl.one
 
             _expect {
-              expect(the_dbl).to have_received(:one).at_most(2).times.ordered
-              expect(the_dbl).to have_received(:two).once.ordered
+              expect(dbl).to have_received(:one).at_most(2).times.ordered
+              expect(dbl).to have_received(:two).once.ordered
             }.to raise_error(/received :two out of order/m)
           end
 
           it "fails with at least receive counts when received out of order", :ordered_and_vague_counts_unsupported do
-            the_dbl.one
-            the_dbl.two
-            the_dbl.one
+            dbl.one
+            dbl.two
+            dbl.one
 
             _expect {
-              expect(the_dbl).to have_received(:one).at_least(1).time.ordered
-              expect(the_dbl).to have_received(:two).once.ordered
+              expect(dbl).to have_received(:one).at_least(1).time.ordered
+              expect(dbl).to have_received(:two).once.ordered
             }.to raise_error(/received :two out of order/m)
           end
 
           it 'fails when the messages are received out of order' do
-            the_dbl.two
-            the_dbl.one
+            dbl.two
+            dbl.one
 
             _expect {
-              expect(the_dbl).to have_received(:one).ordered
-              expect(the_dbl).to have_received(:two).ordered
+              expect(dbl).to have_received(:one).ordered
+              expect(dbl).to have_received(:two).ordered
             }.to raise_error(/received :two out of order/m)
           end
 
           context "when used with `with`" do
             before do
-              the_dbl.one(1)
-              the_dbl.one(2)
+              dbl.one(1)
+              dbl.one(2)
             end
 
             it "passes when the order lines up" do
-              expect(the_dbl).to have_received(:one).with(1).ordered
-              expect(the_dbl).to have_received(:one).with(2).ordered
+              expect(dbl).to have_received(:one).with(1).ordered
+              expect(dbl).to have_received(:one).with(2).ordered
             end
 
             it "fails when the order is not matched" do
               _expect {
-                expect(the_dbl).to have_received(:one).with(2).ordered
-                expect(the_dbl).to have_received(:one).with(1).ordered
+                expect(dbl).to have_received(:one).with(2).ordered
+                expect(dbl).to have_received(:one).with(1).ordered
               }.to fail_with(/received :one out of order/m)
             end
           end
 
           context "when used on individually allowed messages" do
             before do
-              allow(the_dbl).to receive(:foo)
-              allow(the_dbl).to receive(:bar)
+              allow(dbl).to receive(:foo)
+              allow(dbl).to receive(:bar)
 
-              the_dbl.foo
-              the_dbl.bar
+              dbl.foo
+              dbl.bar
             end
 
             it 'passes when the messages were received in order' do
-              expect(the_dbl).to have_received(:foo).ordered
-              expect(the_dbl).to have_received(:bar).ordered
+              expect(dbl).to have_received(:foo).ordered
+              expect(dbl).to have_received(:bar).ordered
             end
 
             it 'fails when the messages are received out of order' do
               _expect {
-                expect(the_dbl).to have_received(:bar).ordered
-                expect(the_dbl).to have_received(:foo).ordered
+                expect(dbl).to have_received(:bar).ordered
+                expect(dbl).to have_received(:foo).ordered
               }.to raise_error(/received :foo out of order/m)
             end
           end
