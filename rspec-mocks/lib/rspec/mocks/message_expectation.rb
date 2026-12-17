@@ -293,8 +293,11 @@ module RSpec
       # @return [MessageExpectation] self, to support further chaining.
       # @example
       #   expect(car).to receive(:stop).never
-      def never
+      def never(&block)
         error_generator.raise_double_negation_error("expect(obj)") if negative?
+
+        raise_negated_block_error if block || implementation.inner_action
+
         @expected_received_count = 0
         self
       end
@@ -402,6 +405,12 @@ module RSpec
         "#<#{self.class} #{error_generator.intro}.#{message}#{args_description}>"
       end
       alias inspect to_s
+
+    private
+
+      def raise_negated_block_error
+        raise "Implementation blocks are not supported with negative message expectations"
+      end
 
       # Implementation details is a long module
       # rubocop:disable Metrics/ModuleLength
@@ -693,6 +702,9 @@ module RSpec
 
         def inner_implementation_action=(action)
           return unless action
+
+          raise_negated_block_error if negative?
+
           warn_about_stub_override if implementation.inner_action
           implementation.inner_action = action
         end
