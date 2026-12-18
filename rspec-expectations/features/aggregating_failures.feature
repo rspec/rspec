@@ -47,7 +47,7 @@ Feature: Aggregating Failures
 
            spec/aggregated_failure_spec.rb:10
 
-        3) expected: "{"message":"Success"}"
+        3) expected: "{\"message\":\"Success\"}"
                 got: "Not Found"
 
            (compared using ==)

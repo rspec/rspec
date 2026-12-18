@@ -37,7 +37,12 @@ Feature: Custom deprecation stream
       end
       """
     When I run `rspec spec/example_spec.rb`
-    Then the output should contain "Deprecation Warnings:\n\nFoo#bar is deprecated"
+    Then the output should contain:
+      """
+      Deprecation Warnings:
+
+      Foo#bar is deprecated
+      """
 
   Scenario: Configure using the path to a file
     Given a file named "spec/example_spec.rb" with:
