@@ -3,9 +3,7 @@ require 'support/aruba_support'
 RSpec.describe 'command line' do
   include_context "aruba support"
 
-  before(:all) { setup_aruba }
-
-  before :all do
+  before do
     write_file 'spec/simple_spec.rb', "
       RSpec.describe 'group 1' do
         specify('group 1 example 1') {}

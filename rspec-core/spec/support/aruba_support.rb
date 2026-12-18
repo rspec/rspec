@@ -15,7 +15,12 @@ RSpec.shared_context "aruba support" do
   let(:stderr) { StringIO.new }
   let(:stdout) { StringIO.new }
 
-  before { setup_aruba }
+  if Aruba::VERSION >= '3.0'
+    before { aruba.setup }
+    after { aruba.teardown }
+  else
+    before { setup_aruba }
+  end
 
   attr_reader :last_cmd_stdout, :last_cmd_stderr, :last_cmd_exit_status
 

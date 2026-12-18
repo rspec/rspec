@@ -192,7 +192,12 @@ RSpec.describe 'Spec file load errors' do
   end
 
   describe 'handling syntax errors' do
-    let(:formatted_output) { normalize_durations(last_cmd_stdout).gsub(Dir.pwd, '.').gsub(/\e\[[0-9;]+m/, '') }
+    let(:formatted_output) do
+      normalize_durations(last_cmd_stdout).
+        gsub(Dir.pwd, '.').
+        gsub(%r{/tmp/aruba-[^/]+}, '/tmp/aruba').
+        gsub(/\e\[[0-9;]+m/, '')
+    end
 
     before(:example) do
       write_file_formatted "broken_file.rb", "
