@@ -31,7 +31,8 @@ gem 'tsort', '0.1.0' if RUBY_VERSION.to_f < 3.1
 # Tooling / our testing
 #
 
-gem 'aruba', '>= 2.3.3', '< 3.0.0'
+gem 'aruba', '>= 2.3.3', '< 4.0.0'
+gem 'cucumber'
 gem 'coderay' # syntax highlighting
 gem 'rake', '>= 13.0.0'
 gem "thread_order", "~> 1.1.0"
