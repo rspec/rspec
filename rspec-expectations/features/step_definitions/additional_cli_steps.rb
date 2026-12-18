@@ -10,10 +10,9 @@ end
 Then(/^the output should contain all of these:$/) do |table|
   table.raw.flatten.each do |string|
     if RUBY_VERSION.to_f > 3.3
-      expect(all_output).to include_output_string string.gsub('undefined method `', "undefined method '")
-    else
-      expect(all_output).to include_output_string string
+      string = string.gsub('undefined method `', "undefined method '")
     end
+    expect(sanitize_text(all_output)).to include(sanitize_text(string))
   end
 end
 
