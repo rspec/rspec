@@ -314,5 +314,5 @@ Feature: Using shared examples
     When I run `rspec isolated_shared_examples_spec.rb`
     Then the output should contain:
       """
-      Could not find shared examples \"shared examples are isolated\"
+      Could not find shared examples "shared examples are isolated"
       """
