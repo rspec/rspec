@@ -122,7 +122,12 @@ module RSpec
     module Matchers
       # @private
       # just a "tag" for rspec-mock matchers detection
-      module Matcher; end
+      module Matcher
+        RSpec::Support.register_matcher_definition do |object|
+          # Registers the matchers below as they are part of this module.
+          Matcher === object
+        end
+      end
 
       autoload :HaveReceived,        "rspec/mocks/matchers/have_received"
       autoload :Receive,             "rspec/mocks/matchers/receive"

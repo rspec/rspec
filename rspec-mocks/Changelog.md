@@ -1,6 +1,11 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.9...3-13-maintenance)
 
+Bug Fixes:
+
+* Fix error message when the receive matcher is used with a block expectation
+  (Phil Pirozhkov, rspec/rspec#377)
+
 ### 3.13.9 / 2026-11-06
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.8...rspec-mocks-v3.13.9)
 

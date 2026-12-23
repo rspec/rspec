@@ -716,6 +716,15 @@ module RSpec
         expect(matcher.description).to eq("receive foo")
       end
 
+      it 'raises a clear error when used with a block expectation' do
+        expect {
+          expect { }.to receive(:foo)
+        }.to raise_error(
+          RSpec::Expectations::ExpectationNotMetError,
+          /You must pass an argument rather than a block to `expect` to use the provided matcher \(receive foo\)/
+        )
+      end
+
       shared_examples "using rspec-mocks in another test framework" do
         it 'can use the `expect` syntax' do
           dbl = double
