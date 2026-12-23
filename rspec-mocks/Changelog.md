@@ -3,6 +3,8 @@
 
 Bug Fixes:
 
+* Issue an error when configuring the response with a block on a negative expectation.
+  (Phil Pirozhkov, rspec/rspec#376)
 * Fix error message when the receive matcher is used with a block expectation
   (Phil Pirozhkov, rspec/rspec#377)
 
