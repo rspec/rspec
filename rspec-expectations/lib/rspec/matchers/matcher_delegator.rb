@@ -40,6 +40,13 @@ module RSpec
         base_matcher.__send__(*args, &block)
       end
 
+      # ActiveSupport defines `Object#with`; when it loads after this file the
+      # blank slate above can't remove it, so `with` is forwarded explicitly.
+      def with(*args, &block)
+        method_missing(:with, *args, &block)
+      end
+      ruby2_keywords(:with) if respond_to?(:ruby2_keywords, true)
+
       if ::RUBY_VERSION.to_f > 1.8
         def respond_to_missing?(name, include_all=false)
           super || base_matcher.respond_to?(name, include_all)
