@@ -6,6 +6,8 @@ Bug Fixes:
 * Prevent `include` from trying to match non-iterable ranges, e.g. Floats. (@bclayman-sq, rspec/rspec#125)
 * Allow `RSpec::Matchers::DSL#chain` to take keyword arguments in the implementation block.
   (@5hun-s, rspec/rspec#369)
+* Forward `with` from aliased matchers when `Object#with` is defined after RSpec loads.
+  (Esteban Alzate, rspec/rspec#355)
 
 ### 3.13.6 / 2026-11-06
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.5...rspec-expectations-v3.13.6)
