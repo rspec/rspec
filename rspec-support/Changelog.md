@@ -1,6 +1,11 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-support-v3.13.8...3-13-maintenance)
 
+Bug Fixes:
+
+* Make `RSpec::Support::ReentrantMutex#synchronize` exit cleanly if the thread is killed while waiting
+  for the lock. (Sampo Kuokkanen, rspec/rspec#370)
+
 ### 3.13.8 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.7...rspec-support-v3.13.8)
 
