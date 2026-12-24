@@ -169,6 +169,15 @@ module RSpec
             }.to fail_with "Exactly one instance should have received the following message(s) but didn't: foo"
           end
 
+          it 'handles stubbing on a subclass when a super class is already stubbed' do
+            sub_class_override = Class.new(super_class) { def foo; super; end }
+
+            allow_any_instance_of(super_class).to receive(:foo) { :baz }
+            expect_any_instance_of(sub_class_override).to receive(:foo).with(:bar)
+
+            expect(sub_class_override.new.foo(:bar)).to eq :baz
+          end
+
           it 'handles method restoration on subclasses' do
             allow_any_instance_of(super_class).to receive(:foo)
             allow_any_instance_of(sub_class).to receive(:foo)
@@ -1160,13 +1169,13 @@ module RSpec
             context "public methods" do
               before(:each) do
                 allow_any_instance_of(klass).to receive(:existing_method).and_return(1)
-                expect(klass.method_defined?(:__existing_method_without_any_instance__)).to be_truthy
+                expect(klass.method_defined?(:"__#{klass}_existing_method_without_any_instance__")).to be_truthy
               end
 
               it "restores the class to its original state after each example when no instance is created" do
                 verify_all
 
-                expect(klass.method_defined?(:__existing_method_without_any_instance__)).to be_falsey
+                expect(klass.method_defined?(:"__#{klass}_existing_method_without_any_instance__")).to be_falsey
                 expect(klass.new.existing_method).to eq(existing_method_return_value)
               end
 
@@ -1175,7 +1184,7 @@ module RSpec
 
                 verify_all
 
-                expect(klass.method_defined?(:__existing_method_without_any_instance__)).to be_falsey
+                expect(klass.method_defined?(:"__#{klass}_existing_method_without_any_instance__")).to be_falsey
                 expect(klass.new.existing_method).to eq(existing_method_return_value)
               end
 
@@ -1185,7 +1194,7 @@ module RSpec
 
                 verify_all
 
-                expect(klass.method_defined?(:__existing_method_without_any_instance__)).to be_falsey
+                expect(klass.method_defined?(:"__#{klass}_existing_method_without_any_instance__")).to be_falsey
                 expect(klass.new.existing_method).to eq(existing_method_return_value)
               end
             end
@@ -1218,7 +1227,7 @@ module RSpec
                 before(:example) { verify_all }
 
                 it "cleans up the backed up method" do
-                  expect(klass.method_defined?(:__existing_method_without_any_instance__)).to be_falsey
+                  expect(klass.method_defined?(:"__#{klass}_existing_method_without_any_instance__")).to be_falsey
                 end
 
                 it "restores a stubbed private method after the spec is run" do
@@ -1242,7 +1251,7 @@ module RSpec
               end
 
               it "cleans up the backed up method" do
-                expect(klass.method_defined?(:__existing_method_without_any_instance__)).to be_falsey
+                expect(klass.method_defined?(:"__#{klass}_existing_method_without_any_instance__")).to be_falsey
               end
 
               it "restores a stubbed private method after the spec is run" do
