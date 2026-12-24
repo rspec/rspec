@@ -1,6 +1,11 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...main)
 
+Bug Fixes:
+
+* Forward `with` from aliased matchers when `Object#with` is defined after RSpec loads.
+  (Esteban Alzate, rspec/rspec#355)
+
 # 4.0.0.beta1 / 2026-02-18
 
 Breaking Changes:
