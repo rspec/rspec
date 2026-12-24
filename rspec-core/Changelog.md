@@ -6,6 +6,9 @@ Bug Fixes:
 * Exclude examples matching any exclusion filter, rather than only those
   matching all of them, so several areas such as slow, flaky and legacy
   specs can be skipped at once. (Andrew Fader, rspec/rspec#358)
+* Prevent a `NoMethodError` when an example has the same metadata as a
+  shared context also being included into the example.
+  (JinHyuk Sung, rspec/rspec#344)
 
 ### 3.13.7 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.6...rspec-core-v3.13.7)
