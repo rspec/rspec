@@ -1,6 +1,10 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...3-13-maintenance)
 
+Bug Fixes:
+
+* Prevent `include` from trying to match non-iterable ranges, e.g. Floats. (@bclayman-sq, rspec/rspec#125)
+
 ### 3.13.6 / 2026-11-06
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.5...rspec-expectations-v3.13.6)
 
