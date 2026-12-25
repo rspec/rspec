@@ -17,6 +17,10 @@ RSpec.describe RSpec::Support::ReentrantMutex do
   let!(:order) { ThreadOrder.new }
   after { order.apocalypse! }
 
+  around do |example|
+    Timeout.timeout(15) { example.run }
+  end
+
   it 'can repeatedly synchronize within the same thread' do
     mutex.synchronize { mutex.synchronize { } }
   end
