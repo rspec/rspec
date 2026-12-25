@@ -1,4 +1,5 @@
 require 'rspec/support/reentrant_mutex'
+require 'timeout'
 require 'thread_order'
 
 # There are no assertions specifically
