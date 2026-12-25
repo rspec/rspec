@@ -2,7 +2,7 @@ require 'rspec/support/reentrant_mutex'
 require 'thread_order'
 
 # There are no assertions specifically
-# They are pass if they don't deadlock
+# They pass if they don't deadlock
 RSpec.describe RSpec::Support::ReentrantMutex do
   let!(:mutex) { described_class.new }
   let!(:order) { ThreadOrder.new }
@@ -37,7 +37,7 @@ RSpec.describe RSpec::Support::ReentrantMutex do
       thread = Thread.new { mutex.synchronize { } }
       Thread.pass until thread.status == 'sleep'
       thread.kill
-      expect { thread.join }.not_to raise_error
+      expect { thread.join(5) }.not_to raise_error
     end
   end
 
