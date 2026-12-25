@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require 'rspec/support/reentrant_mutex'
+require 'timeout'
 require 'thread_order'
 
 RSpec.describe RSpec::Support::Mutex do
