@@ -30,14 +30,24 @@ jobs:
           - '4.0'
           - '3.4'
           - '3.3'
-          - '3.2'
-          - '3.1'
-          - '3.0'
+        include:
+            # `diff-lcs` 2.x.y supports Ruby 3.2, but a cucumber which supports that does not.
+            - ruby: '3.2'
+              env:
+                DIFF_LCS_VERSION: "~> 1.6.0"
+            - ruby: '3.1'
+              env:
+                DIFF_LCS_VERSION: "~> 1.6.0"
+            - ruby: '3.0'
+              env:
+                DIFF_LCS_VERSION: "~> 1.6.0"
       fail-fast: false
     continue-on-error: false
     defaults:
       run:
         working-directory: ${{ inputs.library }}
+    env:
+      DIFF_LCS_VERSION: ${{ matrix.env.DIFF_LCS_VERSION || '> 2.0.0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -59,12 +69,18 @@ jobs:
         ruby:
           - jruby-10.1 # ruby 4.0 compatible
           - jruby-10.0 # ruby 3.4 compatible
-          - jruby-9.4  # ruby 3.1 compatible
+        include:
+          # ruby 3.1 compatible
+          - ruby: 'jruby-9.4'
+            env:
+              DIFF_LCS_VERSION: "~> 1.6.0"
       fail-fast: false
     continue-on-error: false
     defaults:
       run:
         working-directory: ${{ inputs.library }}
+    env:
+      DIFF_LCS_VERSION: ${{ matrix.env.DIFF_LCS_VERSION || '> 2.0.0' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

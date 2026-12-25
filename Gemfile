@@ -10,6 +10,8 @@ group :coverage do
   gem 'simplecov'
 end
 
+gem "diff-lcs", ENV.fetch("DIFF_LCS_VERSION", "> 2.0.0")
+
 ### deps for rdoc.info
 group :documentation do
   gem 'github-markup', :platform => :mri
