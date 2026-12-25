@@ -1,6 +1,4 @@
 require 'rspec/support/reentrant_mutex'
-require 'timeout'
-require 'thread_order'
 
 # There are no assertions specifically
 # They pass if they don't deadlock
@@ -10,7 +8,11 @@ RSpec.describe RSpec::Support::ReentrantMutex do
   after { order.apocalypse! }
 
   around do |example|
-    Timeout.timeout(15) { example.run }
+    in_sub_process_if_possible do
+      require 'thread_order'
+      require 'timeout'
+      Timeout.timeout(15) { example.run }
+    end
   end
 
   it 'can repeatedly synchronize within the same thread' do
