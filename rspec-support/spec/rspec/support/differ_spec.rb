@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require 'timeout'
 require 'rspec/support/spec/string_matcher'
 
 module RSpec
@@ -190,25 +189,29 @@ module RSpec
         end
 
         it 'outputs a unified diff message for an array which flatten recurses' do
-          klass = Class.new do
-            def to_ary; [self]; end
-            def inspect; "<BrokenObject>"; end
-          end
-          obj = klass.new
+          in_sub_process_if_possible do
+            require 'timeout'
 
-          diff = ''
-          Timeout::timeout(1) do
-            diff = differ.diff [obj], []
-          end
+            klass = Class.new do
+              def to_ary; [self]; end
+              def inspect; "<BrokenObject>"; end
+            end
+            obj = klass.new
 
-          expected_diff = dedent(<<-EOD)
-            |
-            |@@ -1 +1 @@
-            |-[]
-            |+[<BrokenObject>]
-            |
-          EOD
-          expect(diff).to be_diffed_as(expected_diff)
+            diff = ''
+            Timeout::timeout(1) do
+              diff = differ.diff [obj], []
+            end
+
+            expected_diff = dedent(<<-EOD)
+              |
+              |@@ -1 +1 @@
+              |-[]
+              |+[<BrokenObject>]
+              |
+            EOD
+            expect(diff).to be_diffed_as(expected_diff)
+          end
         end
 
         it 'outputs unified diff message of strings in arrays' do

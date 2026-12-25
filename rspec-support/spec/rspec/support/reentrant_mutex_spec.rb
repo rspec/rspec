@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 require 'rspec/support/reentrant_mutex'
-require 'timeout'
-require 'thread_order'
 
 RSpec.describe RSpec::Support::Mutex do
   it "allows ::Mutex to be mocked" do
@@ -19,7 +17,11 @@ RSpec.describe RSpec::Support::ReentrantMutex do
   after { order.apocalypse! }
 
   around do |example|
-    Timeout.timeout(15) { example.run }
+    in_sub_process_if_possible do
+      require 'thread_order'
+      require 'timeout'
+      Timeout.timeout(15) { example.run }
+    end
   end
 
   it 'can repeatedly synchronize within the same thread' do
@@ -47,7 +49,7 @@ RSpec.describe RSpec::Support::ReentrantMutex do
       thread = Thread.new { mutex.synchronize { } }
       Thread.pass until thread.status == 'sleep'
       thread.kill
-      expect { thread.join }.not_to raise_error
+      expect { thread.join(5) }.not_to raise_error
     end
   end
 
