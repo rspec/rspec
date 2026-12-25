@@ -310,7 +310,7 @@ module RSpec
 
       # Expect a message to be received exactly one time.
       #
-      # If the message is received more than once, a {MockExpectationError}
+      # If the message is received more than that, a {MockExpectationError}
       # will be raised immediately. This usually stops the rest of the example
       # from running, but not always. See the {MockExpectationError} documentation.
       #
@@ -325,7 +325,7 @@ module RSpec
 
       # Expect a message to be received exactly two times.
       #
-      # If the message is received more than twice, a {MockExpectationError}
+      # If the message is received more than that, a {MockExpectationError}
       # will be raised immediately. This usually stops the rest of the example
       # from running, but not always. See the {MockExpectationError} documentation.
       #
@@ -340,7 +340,7 @@ module RSpec
 
       # Expect a message to be received exactly three times.
       #
-      # If the message is received more than thrice, a {MockExpectationError}
+      # If the message is received more than that, a {MockExpectationError}
       # will be raised immediately. This usually stops the rest of the example
       # from running, but not always. See the {MockExpectationError} documentation.
       #

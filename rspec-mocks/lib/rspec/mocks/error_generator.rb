@@ -7,7 +7,7 @@ module RSpec
     #
     # This inherits from `Exception` (not `StandardError`) so that a
     # `rescue => e` or `rescue StandardError` in the code under test
-    # will not accidentally swallow it. This allows rspec to immediately
+    # will not accidentally swallow it. This allows RSpec to immediately
     # halt execution of the tested code when an unexpected message is received.
     #
     # However, code that does `rescue Exception` *will* intercept this error.
