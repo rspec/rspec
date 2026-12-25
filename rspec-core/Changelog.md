@@ -8,7 +8,7 @@ Bug Fixes:
   specs can be skipped at once. (Andrew Fader, rspec/rspec#358)
 * Prevent a `NoMethodError` when an example has the same metadata as a
   shared context also being included into the example.
-  (JinHyuk Sung, rspec/rspec#344)
+  (JinHyuk Sung, rspec/rspec#334)
 
 ### 3.13.7 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.6...rspec-core-v3.13.7)
