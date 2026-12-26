@@ -9,6 +9,7 @@ Bug Fixes:
 * Prevent a `NoMethodError` when an example has the same metadata as a
   shared context also being included into the example.
   (JinHyuk Sung, rspec/rspec#334)
+* Ensure formatters properly close and reset output sync. (Ryan Ahearn, rspec/rspec#108)
 
 ### 3.13.7 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.6...rspec-core-v3.13.7)
