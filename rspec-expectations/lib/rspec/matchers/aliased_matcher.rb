@@ -23,7 +23,7 @@ module RSpec
       # the returned value if it responds to `description`,
       # so that our override can be applied when it is eventually
       # used.
-      def method_missing(*)
+      def method_missing(...)
         return_val = super
         return return_val unless RSpec::Matchers.is_a_matcher?(return_val)
         self.class.new(return_val, @description_block)
@@ -71,16 +71,16 @@ module RSpec
 
     # @private
     class AliasedNegatedMatcher < AliasedMatcher
-      def matches?(*args, &block)
+      def matches?(...)
         if @base_matcher.respond_to?(:does_not_match?)
-          @base_matcher.does_not_match?(*args, &block)
+          @base_matcher.does_not_match?(...)
         else
           !super
         end
       end
 
-      def does_not_match?(*args, &block)
-        @base_matcher.matches?(*args, &block)
+      def does_not_match?(...)
+        @base_matcher.matches?(...)
       end
 
       def failure_message

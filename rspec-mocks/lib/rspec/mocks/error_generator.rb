@@ -49,7 +49,8 @@ module RSpec
       end
 
       # @private
-      def raise_unexpected_message_error(message, args)
+      def raise_unexpected_message_error(message, args, **kwargs)
+        args += [kwargs] unless kwargs.empty?
         __raise "#{intro} received unexpected message :#{message} with #{format_args(args)}"
       end
 
@@ -273,12 +274,15 @@ module RSpec
         actual_args = format_received_args(args_for_multiple_calls)
 
         expected_hash = expectation.expected_args.last
-        actual_hash = args_for_multiple_calls.last.last
+        actual_args_list, actual_kwargs = args_for_multiple_calls.last
+        actual_hash = actual_kwargs.empty? ? actual_args_list.last : actual_kwargs
+        expected_has_keywords = expectation.expected_args_have_keywords?
+        actual_has_keywords = !actual_kwargs.empty?
         if Hash === expected_hash && Hash === actual_hash &&
-          (Hash.ruby2_keywords_hash?(expected_hash) != Hash.ruby2_keywords_hash?(actual_hash))
+          (expected_has_keywords != actual_has_keywords)
 
-          actual_description = Hash.ruby2_keywords_hash?(actual_hash) ? " (keyword arguments)" : " (options hash)"
-          expected_description = Hash.ruby2_keywords_hash?(expected_hash) ? " (keyword arguments)" : " (options hash)"
+          actual_description = actual_has_keywords ? " (keyword arguments)" : " (options hash)"
+          expected_description = expected_has_keywords ? " (keyword arguments)" : " (options hash)"
 
           if actual_description != expected_description
             actual_args += actual_description
@@ -289,7 +293,7 @@ module RSpec
         message = default_error_message(expectation, expected_args, actual_args)
 
         if args_for_multiple_calls.one?
-          diff = diff_message(expectation.expected_args, args_for_multiple_calls.first)
+          diff = diff_message(expectation.expected_args, combine_args(*args_for_multiple_calls.first))
           if RSpec::Mocks.configuration.color?
             message << "\nDiff:#{diff}" unless diff.gsub(/\e\[\d+m/, '').strip.empty?
           else
@@ -364,6 +368,10 @@ module RSpec
         end.join("\n            ")
       end
 
+      def combine_args(args, kwargs)
+        kwargs.empty? ? args : args + [kwargs]
+      end
+
       def count_message(count, expectation_count_type=nil)
         return "at least #{times(count.abs)}" if count < 0 || expectation_count_type == :at_least
         return "at most #{times(count)}" if expectation_count_type == :at_most
@@ -375,7 +383,7 @@ module RSpec
       end
 
       def grouped_args(args)
-        Hash[args.group_by { |x| x }.map { |k, v| [k, v.count] }]
+        Hash[args.group_by { |call_args| combine_args(*call_args) }.map { |k, v| [k, v.count] }]
       end
 
       def group_count(index, args)

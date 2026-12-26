@@ -727,7 +727,7 @@ module RSpec
       # group block.
       WrongScopeError = Class.new(NoMethodError)
 
-      def self.method_missing(name, *args)
+      def self.method_missing(name, ...)
         if method_defined?(name)
           raise WrongScopeError,
                 "`#{name}` is not available on an example group (e.g. a " \
@@ -737,13 +737,13 @@ module RSpec
                 "`before`, `let`, etc)."
         end
 
-        super
+        super(name, ...)
       end
       private_class_method :method_missing
 
     private
 
-      def method_missing(name, *args)
+      def method_missing(name, ...)
         if self.class.respond_to?(name)
           raise WrongScopeError,
                 "`#{name}` is not available from within an example (e.g. an " \
@@ -752,9 +752,8 @@ module RSpec
                 "on an example group (e.g. a `describe` or `context` block)."
         end
 
-        super(name, *args)
+        super(name, ...)
       end
-      ruby2_keywords :method_missing if respond_to?(:ruby2_keywords, true)
     end
     # rubocop:enable Metrics/ClassLength
 

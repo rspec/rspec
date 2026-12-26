@@ -35,12 +35,9 @@ module RSpec
 
       # @private
       def method_missing_block
-        block = Proc.new do |*args, &b|
-          @object.__send__(:method_missing, @method_name, *args, &b)
+        Proc.new do |*args, **kwargs, &b|
+          @object.__send__(:method_missing, @method_name, *args, **kwargs, &b)
         end
-        block.ruby2_keywords if block.respond_to?(:ruby2_keywords)
-
-        block
       end
 
       # @private
@@ -69,22 +66,19 @@ module RSpec
         save_original_implementation_callable!
         definition_target.class_exec(self, method_name, @original_visibility || visibility) do |method_double, method_name, visibility|
           if RUBY_VERSION.to_f > 3 && method_name == :respond_to?
-            define_method(method_name) do |*args, &block|
+            define_method(method_name) do |*args, **kwargs, &block|
               # This is a work around for a respond_to? check within kernel_inspect
               if caller_locations[0].label == "Kernel#inspect"
-                super(*args, &block)
+                super(*args, **kwargs, &block)
               else
-                method_double.proxy_method_invoked(self, *args, &block)
+                method_double.proxy_method_invoked(self, *args, **kwargs, &block)
               end
             end
           else
-            define_method(method_name) do |*args, &block|
-              method_double.proxy_method_invoked(self, *args, &block)
+            define_method(method_name) do |*args, **kwargs, &block|
+              method_double.proxy_method_invoked(self, *args, **kwargs, &block)
             end
           end
-          # This can't be `if respond_to?(:ruby2_keywords, true)`,
-          # see https://github.com/rspec/rspec-mocks/pull/1385#issuecomment-755340298
-          ruby2_keywords(method_name) if Module.private_method_defined?(:ruby2_keywords)
           __send__(visibility, method_name)
         end
 
@@ -97,10 +91,9 @@ module RSpec
       # method to perform additional operations.
       #
       # @private
-      def proxy_method_invoked(_obj, *args, &block)
-        @proxy.message_received method_name, *args, &block
+      def proxy_method_invoked(_obj, ...)
+        @proxy.message_received(method_name, ...)
       end
-      ruby2_keywords :proxy_method_invoked if respond_to?(:ruby2_keywords, true)
 
       # @private
       def restore_original_method

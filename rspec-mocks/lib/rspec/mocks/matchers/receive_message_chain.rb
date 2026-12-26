@@ -14,8 +14,8 @@ module RSpec
         end
 
         [:with, :and_return, :and_invoke, :and_throw, :and_raise, :and_yield, :and_call_original].each do |msg|
-          define_method(msg) do |*args, &block|
-            @recorded_customizations << ExpectationCustomization.new(msg, args, block)
+          define_method(msg) do |*args, **kwargs, &block|
+            @recorded_customizations << ExpectationCustomization.new(msg, args, block, **kwargs)
             self
           end
         end

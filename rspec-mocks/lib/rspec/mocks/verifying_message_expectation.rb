@@ -22,8 +22,8 @@ module RSpec
       end
 
       # @private
-      def with(*args, &block)
-        super(*args, &block).tap do
+      def with(*args, **kwargs, &block)
+        super(*args, **kwargs, &block).tap do
           validate_expected_arguments! do |signature|
             example_call_site_args = [:an_arg] * signature.min_non_kw_args
             example_call_site_args << :kw_args_hash if signature.required_kw_args.any?
@@ -31,7 +31,6 @@ module RSpec
           end
         end
       end
-      ruby2_keywords(:with) if respond_to?(:ruby2_keywords, true)
 
     private
 

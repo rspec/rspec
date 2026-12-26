@@ -139,10 +139,9 @@ module RSpec
       #   counter.increment
       #   expect(counter.count).to eq(original_count + 1)
       def and_call_original
-        block = lambda do |original, *args, &b|
-          original.call(*args, &b)
+        block = lambda do |original, *args, **kwargs, &b|
+          original.call(*args, **kwargs, &b)
         end
-        block = block.ruby2_keywords if block.respond_to?(:ruby2_keywords)
 
         wrap_original(__method__, &block)
       end
@@ -185,12 +184,11 @@ module RSpec
       #   allow(car).to receive(:go).and_raise(OutOfGas, "At least 2 oz of gas needed to drive")
       #   allow(car).to receive(:go).and_raise(OutOfGas.new(2, :oz))
       #   allow(car).to receive(:go).and_raise(OutOfGas, cause: EmptyTank.new)
-      def and_raise(*args)
+      def and_raise(*args, **kwargs)
         raise_already_invoked_error_if_necessary(__method__)
-        self.terminal_implementation_action = Proc.new { raise(*args) }
+        self.terminal_implementation_action = Proc.new { raise(*args, **kwargs) }
         nil
       end
-      ruby2_keywords(:and_raise) if respond_to?(:ruby2_keywords, true)
 
       # @overload and_throw(symbol)
       # @overload and_throw(symbol, object)
@@ -386,18 +384,17 @@ module RSpec
       #   # => failed expectation
       #   cart.add(Book.new(:isbn => 1934356379))
       #   # => passes
-      def with(*args, &block)
+      def with(*args, **kwargs, &block)
         raise_already_invoked_error_if_necessary(__method__)
-        if args.empty?
+        if args.empty? && kwargs.empty?
           raise ArgumentError,
                 "`with` must have at least one argument. Use `no_args` matcher to set the expectation of receiving no arguments."
         end
 
         self.inner_implementation_action = block
-        @argument_list_matcher = ArgumentListMatcher.new(*args)
+        @argument_list_matcher = ArgumentListMatcher.new(*args, **kwargs)
         self
       end
-      ruby2_keywords(:with) if respond_to?(:ruby2_keywords, true)
 
       # Expect messages to be received in a specific order.
       #
@@ -490,6 +487,10 @@ module RSpec
           @argument_list_matcher.expected_args
         end
 
+        def expected_args_have_keywords?
+          @argument_list_matcher.expects_keywords?
+        end
+
         def and_yield_receiver_to_implementation
           @yield_receiver_to_implementation_block = true
           self
@@ -499,34 +500,29 @@ module RSpec
           @yield_receiver_to_implementation_block
         end
 
-        def matches?(message, *args)
-          @message == message && @argument_list_matcher.args_match?(*args)
+        def matches?(message, *args, **kwargs)
+          @message == message && @argument_list_matcher.args_match?(*args, **kwargs)
         end
-        ruby2_keywords :matches? if respond_to?(:ruby2_keywords, true)
 
-        def safe_invoke(parent_stub, *args, &block)
-          invoke_incrementing_actual_calls_by(1, false, parent_stub, *args, &block)
+        def safe_invoke(parent_stub, *args, **kwargs, &block)
+          invoke_incrementing_actual_calls_by(1, false, parent_stub, *args, **kwargs, &block)
         end
-        ruby2_keywords :safe_invoke if respond_to?(:ruby2_keywords, true)
 
-        def invoke(parent_stub, *args, &block)
+        def invoke(parent_stub, *args, **kwargs, &block)
           if invoking_internals
-            safe_invoke_without_incrementing_received_count(parent_stub, *args, &block)
+            safe_invoke_without_incrementing_received_count(parent_stub, *args, **kwargs, &block)
           else
-            invoke_incrementing_actual_calls_by(1, true, parent_stub, *args, &block)
+            invoke_incrementing_actual_calls_by(1, true, parent_stub, *args, **kwargs, &block)
           end
         end
-        ruby2_keywords :invoke if respond_to?(:ruby2_keywords, true)
 
-        def safe_invoke_without_incrementing_received_count(parent_stub, *args, &block)
-          invoke_incrementing_actual_calls_by(0, false, parent_stub, *args, &block)
+        def safe_invoke_without_incrementing_received_count(parent_stub, *args, **kwargs, &block)
+          invoke_incrementing_actual_calls_by(0, false, parent_stub, *args, **kwargs, &block)
         end
-        ruby2_keywords :safe_invoke_without_incrementing_received_count if respond_to?(:ruby2_keywords, true)
 
-        def invoke_without_incrementing_received_count(parent_stub, *args, &block)
-          invoke_incrementing_actual_calls_by(0, true, parent_stub, *args, &block)
+        def invoke_without_incrementing_received_count(parent_stub, *args, **kwargs, &block)
+          invoke_incrementing_actual_calls_by(0, true, parent_stub, *args, **kwargs, &block)
         end
-        ruby2_keywords :invoke_without_incrementing_received_count if respond_to?(:ruby2_keywords, true)
 
         def negative?
           @expected_received_count == 0 && !@at_least
@@ -539,8 +535,8 @@ module RSpec
             @actual_received_count >= @expected_received_count
         end
 
-        def matches_name_but_not_args(message, *args)
-          @message == message && !@argument_list_matcher.args_match?(*args)
+        def matches_name_but_not_args(message, *args, **kwargs)
+          @message == message && !@argument_list_matcher.args_match?(*args, **kwargs)
         end
 
         def verify_messages_received
@@ -577,8 +573,8 @@ module RSpec
           @similar_messages ||= []
         end
 
-        def advise(*args)
-          similar_messages << args
+        def advise(*args, **kwargs)
+          similar_messages << [args, kwargs]
         end
 
         def unadvise(args)
@@ -664,7 +660,7 @@ module RSpec
           end
         end
 
-        def invoke_incrementing_actual_calls_by(increment, allowed_to_fail, parent_stub, *args, &block)
+        def invoke_incrementing_actual_calls_by(increment, allowed_to_fail, parent_stub, *args, **kwargs, &block)
           self.invoking_internals = true
 
           args.unshift(orig_object) if yield_receiver_to_implementation_block?
@@ -672,11 +668,12 @@ module RSpec
           if negative? || (allowed_to_fail && (@exactly || @at_most) && (@actual_received_count == @expected_received_count))
             # args are the args we actually received, @argument_list_matcher is the
             # list of args we were expecting
+            received_args = kwargs.empty? ? args : args + [kwargs]
             @error_generator.raise_expectation_error(
               @message, @expected_received_count,
               @argument_list_matcher,
               @actual_received_count + increment,
-              expectation_count_type, args, nil, exception_source_id
+              expectation_count_type, received_args, nil, exception_source_id
             )
           end
 
@@ -685,9 +682,9 @@ module RSpec
           self.invoking_internals = false
 
           if implementation.present?
-            implementation.call(*args, &block)
+            implementation.call(*args, **kwargs, &block)
           elsif parent_stub
-            parent_stub.invoke(nil, *args, &block)
+            parent_stub.invoke(nil, *args, **kwargs, &block)
           end
         ensure
           self.invoking_internals = false
@@ -695,7 +692,6 @@ module RSpec
             @actual_received_count += increment
           end
         end
-        ruby2_keywords :invoke_incrementing_actual_calls_by if respond_to?(:ruby2_keywords, true)
 
         def has_been_invoked?
           @actual_received_count > 0
@@ -811,16 +807,15 @@ module RSpec
         @procs_to_invoke = procs_to_invoke
       end
 
-      def call(*args, &block)
+      def call(*args, **kwargs, &block)
         proc = if @procs_to_invoke.size > 1
                  @procs_to_invoke.shift
                else
                  @procs_to_invoke.first
                end
 
-        proc.call(*args, &block)
+        proc.call(*args, **kwargs, &block)
       end
-      ruby2_keywords(:call) if respond_to?(:ruby2_keywords, true)
     end
 
     # Represents a configured implementation. Takes into account
@@ -829,12 +824,11 @@ module RSpec
     class Implementation
       attr_accessor :initial_action, :inner_action, :terminal_action
 
-      def call(*args, &block)
+      def call(*args, **kwargs, &block)
         actions.map do |action|
-          action.call(*args, &block)
+          action.call(*args, **kwargs, &block)
         end.last
       end
-      ruby2_keywords :call if respond_to?(:ruby2_keywords, true)
 
       def present?
         actions.any?
@@ -877,10 +871,9 @@ module RSpec
         true
       end
 
-      def call(*args, &block)
-        @block.call(@method, *args, &block)
+      def call(*args, **kwargs, &block)
+        @block.call(@method, *args, **kwargs, &block)
       end
-      ruby2_keywords :call if respond_to?(:ruby2_keywords, true)
 
     private
 

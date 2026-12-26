@@ -77,7 +77,8 @@ module RSpec
       private
 
         def args_to_s
-          @args.empty? ? "" : parenthesize(inspected_args.join(', '))
+          args = matcher_args
+          args.empty? ? "" : parenthesize(inspected_args.join(', '))
         end
 
         def parenthesize(string)
@@ -85,7 +86,7 @@ module RSpec
         end
 
         def inspected_args
-          @args.map { |a| RSpec::Support::ObjectFormatter.format(a) }
+          matcher_args.map { |a| RSpec::Support::ObjectFormatter.format(a) }
         end
 
         def expected_to_sentence
@@ -93,7 +94,11 @@ module RSpec
         end
 
         def args_to_sentence
-          EnglishPhrasing.list(@args)
+          EnglishPhrasing.list(matcher_args)
+        end
+
+        def matcher_args
+          @args
         end
       end
 
