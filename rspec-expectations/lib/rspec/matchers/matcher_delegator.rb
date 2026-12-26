@@ -40,8 +40,8 @@ module RSpec
         @base_matcher = base_matcher
       end
 
-      def method_missing(...)
-        base_matcher.__send__(...)
+      def method_missing(*args, &block)
+        base_matcher.__send__(*args, &block)
       end
 
       # ActiveSupport defines `Object#with`; when it loads after this file the

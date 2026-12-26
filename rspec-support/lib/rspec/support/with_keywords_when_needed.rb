@@ -10,12 +10,13 @@ module RSpec
 
       module_function
 
-      def class_exec(klass, *args, **kwargs, &block)
-        if kwargs.empty? && MethodSignature.new(block).has_kw_args_in?(args)
+      def class_exec(klass, *args, &block)
+        if MethodSignature.new(block).has_kw_args_in?(args)
           kwargs = args.pop
+          klass.class_exec(*args, **kwargs, &block)
+        else
+          klass.class_exec(*args, &block)
         end
-
-        klass.class_exec(*args, **kwargs, &block)
       end
     end
   end

@@ -109,8 +109,8 @@ module RSpec
           super || @targets.first.respond_to?(method_name, include_private)
         end
 
-        def method_missing(...)
-          return_values = @targets.map { |t| t.__send__(...) }
+        def method_missing(*args, &block)
+          return_values = @targets.map { |t| t.__send__(*args, &block) }
           FluentInterfaceProxy.new(return_values)
         end
       end

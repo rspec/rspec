@@ -16,8 +16,8 @@ module RSpec::Support
         end
       end
 
-      def run(klass, *args, **kwargs, &block)
-        WithKeywordsWhenNeeded.class_exec(klass, *args, **kwargs, &block)
+      def run(klass, *args, &block)
+        WithKeywordsWhenNeeded.class_exec(klass, *args, &block)
       end
 
       it "will run a block without keyword arguments" do

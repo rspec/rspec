@@ -24,8 +24,8 @@ module RSpec
           #   @see RSpec::Mocks::MessageExpectation#$1
           #
           def self.record(method_name)
-            define_method(method_name) do |*args, **kwargs, &block|
-              record(method_name, *args, **kwargs, &block)
+            define_method(method_name) do |*args, &block|
+              record(method_name, *args, &block)
             end
           end
 
@@ -53,8 +53,7 @@ module RSpec
         def playback!(instance)
           message_expectation = create_message_expectation_on(instance)
           messages.inject(message_expectation) do |object, message|
-            args, kwargs, block = message
-            object.__send__(*args, **kwargs, &block)
+            object.__send__(*message.first, &message.last)
           end
         end
 
@@ -82,9 +81,9 @@ module RSpec
           super
         end
 
-        def with(*args, **kwargs, &block)
-          @argument_list_matcher = ArgumentListMatcher.new(*args, **kwargs)
-          super(*args, **kwargs, &block)
+        def with(*args, &block)
+          @argument_list_matcher = ArgumentListMatcher.new(*args)
+          super
         end
 
       private
@@ -101,9 +100,9 @@ module RSpec
           messages.last.first.first unless messages.empty?
         end
 
-        def record(rspec_method_name, *args, **kwargs, &block)
-          verify_invocation_order(rspec_method_name, *args, **kwargs, &block)
-          messages << [[rspec_method_name, *args], kwargs, block]
+        def record(rspec_method_name, *args, &block)
+          verify_invocation_order(rspec_method_name, *args, &block)
+          messages << [[rspec_method_name, *args], block]
           self
         end
       end

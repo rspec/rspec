@@ -50,8 +50,8 @@ module RSpec
         end
 
         CONSTRAINTS.each do |expectation|
-          define_method expectation do |*args, **kwargs|
-            @constraints << [expectation, args, kwargs]
+          define_method expectation do |*args|
+            @constraints << [expectation, *args]
             self
           end
         end
@@ -93,8 +93,8 @@ module RSpec
         end
 
         def apply_constraints_to(expectation)
-          @constraints.each do |(constraint, args, kwargs)|
-            expectation.__send__(constraint, *args, **kwargs)
+          @constraints.each do |constraint|
+            expectation.send(*constraint)
           end
         end
 
