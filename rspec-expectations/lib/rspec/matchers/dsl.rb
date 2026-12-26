@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-RSpec::Support.require_rspec_support "with_keywords_when_needed"
-
 module RSpec
   module Matchers
     # Defines the custom matcher DSL.
@@ -73,8 +71,8 @@ module RSpec
       # @see RSpec::Matchers
       def define(name, &declarations)
         warn_about_block_args(name, declarations)
-        define_method name do |*expected, &block_arg|
-          RSpec::Matchers::DSL::Matcher.new(name, declarations, self, *expected, &block_arg)
+        define_method name do |*expected, **expected_kwargs, &block_arg|
+          RSpec::Matchers::DSL::Matcher.new(name, declarations, self, *expected, **expected_kwargs, &block_arg)
         end
       end
       alias_method :matcher, :define
@@ -416,10 +414,10 @@ module RSpec
         attr_reader :name
 
         # @api private
-        def initialize(name, declarations, matcher_execution_context, *expected, &block_arg)
+        def initialize(name, declarations, matcher_execution_context, *expected, **expected_kwargs, &block_arg)
           @name     = name
           @actual   = nil
-          @expected_as_array = expected
+          @expected_as_array = expected + (expected_kwargs.empty? ? [] : [expected_kwargs])
           @matcher_execution_context = matcher_execution_context
           @chained_method_clauses = []
           @block_arg = block_arg
@@ -431,7 +429,7 @@ module RSpec
 
               self
             end
-          RSpec::Support::WithKeywordsWhenNeeded.class_exec(klass, *expected, &declarations)
+          klass.class_exec(*expected, **expected_kwargs, &declarations)
         end
 
         # Provides the expected value. This will return an array if
