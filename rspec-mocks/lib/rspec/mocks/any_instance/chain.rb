@@ -67,8 +67,8 @@ module RSpec
         end
 
         # @private
-        def matches_args?(*args)
-          @argument_list_matcher.args_match?(*args)
+        def matches_args?(*args, **kwargs)
+          @argument_list_matcher.args_match?(*args, **kwargs)
         end
 
         # @private
@@ -102,7 +102,7 @@ module RSpec
 
         def record(rspec_method_name, *args, &block)
           verify_invocation_order(rspec_method_name, *args, &block)
-          messages << [args.unshift(rspec_method_name), block]
+          messages << [[rspec_method_name, *args], block]
           self
         end
       end

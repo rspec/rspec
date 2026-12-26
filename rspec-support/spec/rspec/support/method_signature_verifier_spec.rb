@@ -12,29 +12,26 @@ module RSpec
         described_class.new(signature, [nil] * arity).valid?
       end
 
-      def valid?(*args)
-        described_class.new(signature, args).valid?
+      def valid?(*args, **kwargs)
+        described_class.new(signature, args, **kwargs).valid?
       end
-      ruby2_keywords(:valid?) if respond_to?(:ruby2_keywords, true)
 
       def error_description
         described_class.new(signature).error_message[/Expected (.*),/, 1]
       end
 
-      def error_for(*args)
-        described_class.new(signature, args).error_message
+      def error_for(*args, **kwargs)
+        described_class.new(signature, args, **kwargs).error_message
       end
-      ruby2_keywords(:error_for) if respond_to?(:ruby2_keywords, true)
 
       def signature_description
         signature.description
       end
 
-      def validate(target, *args)
+      def validate(target, *args, **kwargs)
         target_signature = MethodSignature.new(target)
-        described_class.new(target_signature, args).valid?
+        described_class.new(target_signature, args, **kwargs).valid?
       end
-      ruby2_keywords(:validate) if respond_to?(:ruby2_keywords, true)
 
       def validate_expectation(*args)
         obj = MethodSignatureExpectation.new
@@ -49,7 +46,6 @@ module RSpec
 
         described_class.new(signature).with_expectation(obj).valid?
       end
-      ruby2_keywords(:validate_expectation) if respond_to?(:ruby2_keywords, true)
 
       shared_context 'a method verifier' do
         describe 'with a method with arguments' do

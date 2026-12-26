@@ -73,9 +73,9 @@ module RSpec
 
     private
 
-      def method_missing(message, *args, &block)
+      def method_missing(message, *args, **kwargs, &block)
         proxy = __mock_proxy
-        proxy.record_message_received(message, *args, &block)
+        proxy.record_message_received(message, *args, **kwargs, &block)
 
         if proxy.null_object?
           case message
@@ -100,7 +100,7 @@ module RSpec
         end
 
         raise NoMethodError if message == :to_ary || message == :to_a
-        proxy.raise_unexpected_message_error(message, args)
+        proxy.raise_unexpected_message_error(message, args, **kwargs)
       end
 
       def assign_stubs(stubs)

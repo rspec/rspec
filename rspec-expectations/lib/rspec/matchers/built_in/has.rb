@@ -9,10 +9,13 @@ module RSpec
       class DynamicPredicate < BaseMatcher
         include BeHelpers
 
-        def initialize(method_name, *args, &block)
-          @method_name, @args, @block = method_name, args, block
+        def initialize(method_name, *args, **kwargs, &block)
+          @method_name = method_name
+          @positional_args = args
+          @args = kwargs.empty? ? args : args + [kwargs]
+          @kwargs = kwargs
+          @block = block
         end
-        ruby2_keywords :initialize if respond_to?(:ruby2_keywords, true)
 
         # @private
         def matches?(actual, &block)
@@ -80,7 +83,7 @@ module RSpec
         end
 
         def predicate_result
-          @predicate_result = actual.__send__(predicate, *@args, &@block)
+          @predicate_result = actual.__send__(predicate, *@positional_args, **@kwargs, &@block)
         end
 
         def predicate_matches?(value=true)

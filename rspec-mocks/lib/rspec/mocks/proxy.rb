@@ -5,9 +5,9 @@ module RSpec
     # @private
     class Proxy
       # @private
-      SpecificMessage = Struct.new(:object, :message, :args) do
+      SpecificMessage = Struct.new(:object, :message, :args, :kwargs) do
         def ==(expectation)
-          expectation.orig_object == object && expectation.matches?(message, *args)
+          expectation.orig_object == object && expectation.matches?(message, *args, **kwargs)
         end
       end
 
@@ -104,11 +104,11 @@ module RSpec
         end
 
         @messages_received_mutex.synchronize do
-          @messages_received.each do |(actual_method_name, args, received_block)|
-            next unless expectation.matches?(actual_method_name, *args)
+          @messages_received.each do |(actual_method_name, args, kwargs, received_block)|
+            next unless expectation.matches?(actual_method_name, *args, **kwargs)
 
             expectation.safe_invoke(nil)
-            block.call(*args, &received_block) if block
+            block.call(*args, **kwargs, &received_block) if block
           end
         end
       end
@@ -118,15 +118,15 @@ module RSpec
         @messages_received_mutex.synchronize do
           return if @messages_received.empty?
 
-          return if @messages_received.any? { |method_name, args, _| expectation.matches?(method_name, *args) }
+          return if @messages_received.any? { |method_name, args, kwargs, _| expectation.matches?(method_name, *args, **kwargs) }
 
-          name_but_not_args, others = @messages_received.partition do |(method_name, args, _)|
-            expectation.matches_name_but_not_args(method_name, *args)
+          name_but_not_args, others = @messages_received.partition do |(method_name, args, kwargs, _)|
+            expectation.matches_name_but_not_args(method_name, *args, **kwargs)
           end
 
           return if name_but_not_args.empty? && !others.empty?
 
-          expectation.raise_unexpected_message_args_error(name_but_not_args.map { |args| args[1] })
+          expectation.raise_unexpected_message_args_error(name_but_not_args.map { |(_, args, kwargs, _)| [args, kwargs] })
         end
       end
 
@@ -164,16 +164,16 @@ module RSpec
       end
 
       # @private
-      def received_message?(method_name, *args, &block)
+      def received_message?(method_name, *args, **kwargs, &block)
         @messages_received_mutex.synchronize do
-          @messages_received.any? { |array| array == [method_name, args, block] }
+          @messages_received.any? { |array| array == [method_name, args, kwargs, block] }
         end
       end
 
       # @private
       def messages_arg_list
         @messages_received_mutex.synchronize do
-          @messages_received.map { |_, args, _| args }
+          @messages_received.map { |_, args, kwargs, _| [args, kwargs] }
         end
       end
 
@@ -183,50 +183,48 @@ module RSpec
       end
 
       # @private
-      def record_message_received(message, *args, &block)
-        @order_group.invoked SpecificMessage.new(object, message, args)
+      def record_message_received(message, *args, **kwargs, &block)
+        @order_group.invoked SpecificMessage.new(object, message, args, kwargs)
         @messages_received_mutex.synchronize do
-          @messages_received << [message, args, block]
+          @messages_received << [message, args, kwargs, block]
         end
       end
-      ruby2_keywords :record_message_received if respond_to?(:ruby2_keywords, true)
 
       # @private
-      def message_received(message, *args, &block)
-        record_message_received message, *args, &block
+      def message_received(message, *args, **kwargs, &block)
+        record_message_received message, *args, **kwargs, &block
 
-        expectation = find_matching_expectation(message, *args)
-        stub = find_matching_method_stub(message, *args)
+        expectation = find_matching_expectation(message, *args, **kwargs)
+        stub = find_matching_method_stub(message, *args, **kwargs)
 
         if (stub && expectation && expectation.called_max_times?) || (stub && !expectation)
           expectation.increase_actual_received_count! if expectation && expectation.actual_received_count_matters?
-          if (expectation = find_almost_matching_expectation(message, *args))
-            expectation.advise(*args) unless expectation.expected_messages_received?
+          if (expectation = find_almost_matching_expectation(message, *args, **kwargs))
+            expectation.advise(*args, **kwargs) unless expectation.expected_messages_received?
           end
-          stub.invoke(nil, *args, &block)
+          stub.invoke(nil, *args, **kwargs, &block)
         elsif expectation
           expectation.unadvise(messages_arg_list)
-          expectation.invoke(stub, *args, &block)
-        elsif (expectation = find_almost_matching_expectation(message, *args))
-          expectation.advise(*args) if null_object? unless expectation.expected_messages_received?
+          expectation.invoke(stub, *args, **kwargs, &block)
+        elsif (expectation = find_almost_matching_expectation(message, *args, **kwargs))
+          expectation.advise(*args, **kwargs) if null_object? unless expectation.expected_messages_received?
 
           if null_object? || !has_negative_expectation?(message)
-            expectation.raise_unexpected_message_args_error([args])
+            expectation.raise_unexpected_message_args_error([[args, kwargs]])
           end
-        elsif (stub = find_almost_matching_stub(message, *args))
-          stub.advise(*args)
-          raise_missing_default_stub_error(stub, [args])
+        elsif (stub = find_almost_matching_stub(message, *args, **kwargs))
+          stub.advise(*args, **kwargs)
+          raise_missing_default_stub_error(stub, [[args, kwargs]])
         elsif Class === @object
-          @object.superclass.__send__(message, *args, &block)
+          @object.superclass.__send__(message, *args, **kwargs, &block)
         else
-          @object.__send__(:method_missing, message, *args, &block)
+          @object.__send__(:method_missing, message, *args, **kwargs, &block)
         end
       end
-      ruby2_keywords :message_received if respond_to?(:ruby2_keywords, true)
 
       # @private
-      def raise_unexpected_message_error(method_name, args)
-        @error_generator.raise_unexpected_message_error method_name, args
+      def raise_unexpected_message_error(method_name, args, **kwargs)
+        @error_generator.raise_unexpected_message_error method_name, args, **kwargs
       end
 
       # @private
@@ -261,19 +259,17 @@ module RSpec
         @method_doubles[message.to_sym]
       end
 
-      def find_matching_expectation(method_name, *args)
+      def find_matching_expectation(method_name, *args, **kwargs)
         find_best_matching_expectation_for(method_name) do |expectation|
-          expectation.matches?(method_name, *args)
+          expectation.matches?(method_name, *args, **kwargs)
         end
       end
-      ruby2_keywords :find_matching_expectation if respond_to?(:ruby2_keywords, true)
 
-      def find_almost_matching_expectation(method_name, *args)
+      def find_almost_matching_expectation(method_name, *args, **kwargs)
         find_best_matching_expectation_for(method_name) do |expectation|
-          expectation.matches_name_but_not_args(method_name, *args)
+          expectation.matches_name_but_not_args(method_name, *args, **kwargs)
         end
       end
-      ruby2_keywords :find_almost_matching_expectation if respond_to?(:ruby2_keywords, true)
 
       def find_best_matching_expectation_for(method_name)
         first_match = nil
@@ -287,15 +283,13 @@ module RSpec
         first_match
       end
 
-      def find_matching_method_stub(method_name, *args)
-        method_double_for(method_name).stubs.find { |stub| stub.matches?(method_name, *args) }
+      def find_matching_method_stub(method_name, *args, **kwargs)
+        method_double_for(method_name).stubs.find { |stub| stub.matches?(method_name, *args, **kwargs) }
       end
-      ruby2_keywords :find_matching_method_stub if respond_to?(:ruby2_keywords, true)
 
-      def find_almost_matching_stub(method_name, *args)
-        method_double_for(method_name).stubs.find { |stub| stub.matches_name_but_not_args(method_name, *args) }
+      def find_almost_matching_stub(method_name, *args, **kwargs)
+        method_double_for(method_name).stubs.find { |stub| stub.matches_name_but_not_args(method_name, *args, **kwargs) }
       end
-      ruby2_keywords :find_almost_matching_stub if respond_to?(:ruby2_keywords, true)
     end
 
     # @private
@@ -345,13 +339,12 @@ module RSpec
         super
       end
 
-      def message_received(message, *args, &block)
+      def message_received(message, *args, **kwargs, &block)
         RSpec::Mocks.space.any_instance_recorders_from_ancestry_of(object).each do |subscriber|
-          subscriber.notify_received_message(object, message, args, block)
+          subscriber.notify_received_message(object, message, args, block, **kwargs)
         end
         super
       end
-      ruby2_keywords :message_received if respond_to?(:ruby2_keywords, true)
 
     private
 

@@ -33,9 +33,9 @@ module RSpec
         end
 
         # @private
-        def each_unfulfilled_expectation_matching(method_name, *args)
+        def each_unfulfilled_expectation_matching(method_name, *args, **kwargs)
           @chains_by_method_name[method_name].each do |chain|
-            yield chain if !chain.expectation_fulfilled? && chain.matches_args?(*args)
+            yield chain if !chain.expectation_fulfilled? && chain.matches_args?(*args, **kwargs)
           end
         end
 
