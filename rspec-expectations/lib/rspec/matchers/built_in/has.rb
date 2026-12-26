@@ -11,7 +11,8 @@ module RSpec
 
         def initialize(method_name, *args, **kwargs, &block)
           @method_name = method_name
-          @args = args
+          @positional_args = args
+          @args = kwargs.empty? ? args : args + [kwargs]
           @kwargs = kwargs
           @block = block
         end
@@ -69,10 +70,6 @@ module RSpec
           # :nocov:
         end
 
-        def matcher_args
-          @kwargs.empty? ? @args : @args + [@kwargs]
-        end
-
         def predicate_accessible?
           really_responds_to?(predicate)
         end
@@ -86,7 +83,7 @@ module RSpec
         end
 
         def predicate_result
-          @predicate_result = actual.__send__(predicate, *@args, **@kwargs, &@block)
+          @predicate_result = actual.__send__(predicate, *@positional_args, **@kwargs, &@block)
         end
 
         def predicate_matches?(value=true)
