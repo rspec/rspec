@@ -8,6 +8,8 @@ Bug Fixes:
   (@5hun-s, rspec/rspec#369)
 * Forward `with` from aliased matchers when `Object#with` is defined after RSpec loads.
   (Esteban Alzate, rspec/rspec#355)
+* Prevent aliased matchers from overwriting expected values in their description when the expected
+  value matches the aliased matcher name. (Lucas Nestor, rspec/rspec#381)
 
 ### 3.13.6 / 2026-11-06
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.5...rspec-expectations-v3.13.6)
