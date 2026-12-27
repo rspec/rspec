@@ -1,6 +1,10 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...main)
 
+Enhancements:
+
+* Allow `satisfy` to match block expectations return value. (Phil Pirozhkov, #150)
+
 Bug Fixes:
 
 * Forward `with` from aliased matchers when `Object#with` is defined after RSpec loads.

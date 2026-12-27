@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-RSpec.shared_examples "an RSpec block-only matcher" do |**options|
+RSpec.shared_examples "an RSpec block matcher" do |**options|
   # Note: do not use `matcher` in 2 expectation expressions in a single
   # example here. In some cases (such as `change { x += 2 }.to(2)`), it
   # will fail because using it a second time will apply `x += 2` twice,
@@ -61,6 +61,14 @@ RSpec.shared_examples "an RSpec block-only matcher" do |**options|
     end
   end unless options[:failure_message_uses_no_inspect]
 
+  it 'allows a Proc for an expectation target' do
+    expect(&valid_block_lambda).to matcher
+  end
+end
+
+RSpec.shared_examples "an RSpec block-only matcher" do |**options|
+  include_examples "an RSpec block matcher", **options
+
   it 'fails gracefully when given a value' do
     expect {
       expect(3).to matcher
@@ -81,8 +89,4 @@ RSpec.shared_examples "an RSpec block-only matcher" do |**options|
     expect { expect(3).not_to matcher }.
       to raise_error(/implicit block expectation syntax is not supported/)
   end unless options[:disallows_negation]
-
-  it 'allows a Proc for an expectation target' do
-    expect(&valid_block_lambda).to matcher
-  end
 end
