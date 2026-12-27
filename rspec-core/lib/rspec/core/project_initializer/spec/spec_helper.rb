@@ -48,8 +48,8 @@ RSpec.configure do |config|
   config.filter_run_when_matching :focus
 
   # Allows RSpec to persist some state between runs in order to support
-  # the `--only-failures` and `--next-failure` CLI options. We recommend
-  # you configure your source control system to ignore this file.
+  # the `--only-failures`, `--only-pending`, and `--next-failure` CLI options.
+  # We recommend you configure your source control system to ignore this file.
   config.example_status_persistence_file_path = "spec/examples.txt"
 
   # Many RSpec users commonly either run the entire suite or an individual

@@ -1,6 +1,10 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.7...main)
 
+Enhancements:
+
+* Add `--only-pending` to run only pending examples. (Jesse vonBergen, rspec/rspec#109)
+
 Breaking changes:
 
 * Support RR > 3.0, removes support for older versions. (Phil Pirozhkov, rspec/rspec#372)
