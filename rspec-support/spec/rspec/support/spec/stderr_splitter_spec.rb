@@ -85,7 +85,7 @@ RSpec.describe 'RSpec::Support::StdErrSplitter' do
     splitter.verify_no_warnings!
   end
 
-  unless RSpec::Support::Ruby.rbx? || RSpec::Support::Ruby.truffleruby?
+  unless RSpec::Support::Ruby.truffleruby?
     # TruffleRuby doesn't support warnings for now
     # https://github.com/oracle/truffleruby/issues/2595
     # rubocop:disable-next Lint/Void

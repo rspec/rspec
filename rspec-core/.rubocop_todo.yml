@@ -436,7 +436,6 @@ Lint/UnusedBlockArgument:
   Exclude:
     - 'features/support/env.rb'
     - 'features/support/jruby.rb'
-    - 'features/support/rubinius.rb'
     - 'spec/rspec/core/example_group_spec.rb'
     - 'spec/rspec/core/formatters/exception_presenter_spec.rb'
     - 'spec/rspec/core/formatters/json_formatter_spec.rb'

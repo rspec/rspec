@@ -80,19 +80,12 @@ module RSpec
         expect(Ruby).to_not be_jruby
       end
 
-      specify "rbx? reflects the state of RUBY_ENGINE" do
-        stub_const("RUBY_ENGINE", "rbx")
-        expect(Ruby).to be_rbx
-        hide_const("RUBY_ENGINE")
-        expect(Ruby).to_not be_rbx
-      end
-
-      specify "rbx? reflects the state of RUBY_ENGINE" do
+      specify "mri? reflects the state of RUBY_ENGINE" do
         hide_const("RUBY_ENGINE")
         expect(Ruby).to be_mri
         stub_const("RUBY_ENGINE", "ruby")
         expect(Ruby).to be_mri
-        stub_const("RUBY_ENGINE", "rbx")
+        stub_const("RUBY_ENGINE", "jruby")
         expect(Ruby).to_not be_mri
       end
     end
@@ -119,7 +112,7 @@ module RSpec
         end
 
         it 'returns true only on MRI 3.3+, where Prism ships as a default gem' do
-          expect(RubyFeatures.prism_supported?).to eq(RUBY_VERSION.to_f >= 3.3 && !Ruby.jruby? && !Ruby.rbx?)
+          expect(RubyFeatures.prism_supported?).to eq(RUBY_VERSION.to_f >= 3.3 && !Ruby.jruby?)
         end
 
         it 'only returns true where Prism can be loaded', :skip => !RubyFeatures.prism_supported? do
