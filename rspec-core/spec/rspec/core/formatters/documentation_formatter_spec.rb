@@ -133,7 +133,7 @@ root
 ")
     end
 
-    # The backtrace is slightly different on JRuby/Rubinius so we skip there.
+    # The backtrace is slightly different on JRuby so we skip there.
     it 'produces the expected full output', :skip => !RSpec::Support::Ruby.mri? do
       output = run_example_specs_with_formatter("doc")
       output.gsub!(/ +$/, '') # strip trailing whitespace

@@ -2,8 +2,6 @@
 
 # Ignore local artifacts
 .DS_Store
-*.rbc
-.rbx
 *.sw?
 
 # Ignore config
