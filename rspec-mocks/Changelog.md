@@ -1,7 +1,15 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.10...main)
 
+# 4.0.0.beta2 / 2026-12-30
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.10...rspec-mocks-v4.0.0.beta2)
+
+All changes from 4.0.0.beta1
+
+Note: Released at the time of 3.13.10 and will *not* contain bug fixes after that point.
+
 # 4.0.0.beta1 / 2026-02-18
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.7...rspec-mocks-v4.0.0.beta1)
 
 Breaking Changes:
 
@@ -15,7 +23,7 @@ Breaking Changes:
   (Phil Pirozhkov, rspec/rspec-mocks#1410)
 * Fix stubbing of prepended-only methods. (Lin Jen-Shin, rspec/rspec-mocks#1218)
 
-Note, 4.0.0.beta1 was released at the time of 3.13.7, and will contain contain bugfixes after that point.
+Note: Released at the time of 3.13.7 and will *not* contain bug fixes after that point.
 
 ### 3.13.10 / 2026-12-30
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.9...rspec-mocks-v3.13.10)

@@ -3,7 +3,7 @@
 module RSpec
   module Support
     module Version
-      STRING = '4.0.0.beta1'
+      STRING = '4.0.0.beta2'
     end
   end
 end

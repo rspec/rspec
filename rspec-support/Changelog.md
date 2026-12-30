@@ -1,6 +1,18 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-support-v3.13.9...3-13-maintenance)
 
+# 4.0.0.beta2 / 2026-12-30
+[Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.9...rspec-support-v4.0.0.beta2)
+
+All changes from 4.0.0.beta1
+
+Note: Released at the time of 3.13.9 and will *not* contain bug fixes after that point.
+
+# 4.0.0.beta1 / 2026-02-18
+[Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.8...rspec-support-v4.0.0.beta1)
+
+Note: Released at the time of 3.13.8 and will *not* contain bug fixes after that point.
+
 ### 3.13.9 / 2026-12-30
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.8...rspec-support-v3.13.9)
 

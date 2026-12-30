@@ -1,6 +1,11 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.8...main)
 
+# 4.0.0.beta2 / 2026-12-30
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.8...rspec-core-v4.0.0.beta2)
+
+All changes from 4.0.0.beta1
+
 Enhancements:
 
 * Add `--only-pending` to run only pending examples. (Jesse vonBergen, rspec/rspec#109)
@@ -9,7 +14,10 @@ Breaking changes:
 
 * Support RR > 3.0, removes support for older versions. (Phil Pirozhkov, rspec/rspec#372)
 
+Note: Released at the time of 3.13.8 and will *not* contain bug fixes after that point.
+
 # 4.0.0.beta1 / 2026-02-18
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.3...rspec-core-v4.0.0.beta1)
 
 Breaking Changes:
 
@@ -55,6 +63,8 @@ Enhancements:
   (Baden Ashford, rspec/rspec-core#3085)
 * Expand `RSpec::Core::Configuration#warnings=` to take `:all`, `:deprecations_only` and `:none`
   options. (Jean Boussier, rspec/rspec#161)
+
+Note: Released at the time of 3.13.3 and will *not* contain bug fixes after that point.
 
 ### 3.13.8 / 2026-12-30
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.7...rspec-core-v3.13.8)

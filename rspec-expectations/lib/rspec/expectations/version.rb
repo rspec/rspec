@@ -4,7 +4,7 @@ module RSpec
   module Expectations
     # @private
     module Version
-      STRING = '4.0.0.beta1'
+      STRING = '4.0.0.beta2'
     end
   end
 end

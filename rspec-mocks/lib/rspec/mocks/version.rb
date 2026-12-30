@@ -3,7 +3,7 @@ module RSpec
     # Version information for RSpec mocks.
     module Version
       # Version of RSpec mocks currently in use in SemVer format.
-      STRING = '4.0.0.beta1'
+      STRING = '4.0.0.beta2'
     end
   end
 end
