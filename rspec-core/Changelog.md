@@ -1,5 +1,8 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.7...3-13-maintenance)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.8...3-13-maintenance)
+
+### 3.13.8 / 2026-12-30
+[Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.7...rspec-core-v3.13.8)
 
 Bug Fixes:
 

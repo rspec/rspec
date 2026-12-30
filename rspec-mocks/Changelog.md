@@ -1,5 +1,8 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.9...3-13-maintenance)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.10...3-13-maintenance)
+
+### 3.13.10 / 2026-12-30
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.9...rspec-mocks-v3.13.10)
 
 Bug Fixes:
 

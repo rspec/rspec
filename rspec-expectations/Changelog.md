@@ -1,5 +1,8 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...3-13-maintenance)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.7...3-13-maintenance)
+
+### 3.13.7 / 2026-12-30
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...rspec-expectations-v3.13.7)
 
 Bug Fixes:
 
