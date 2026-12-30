@@ -1,35 +1,29 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-support-v3.13.8...main)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-support-v3.13.9...3-13-maintenance)
 
-# 4.0.0.beta1 / 2026-02-18
+### 3.13.9 / 2026-12-30
+[Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.8...rspec-support-v3.13.9)
 
-Breaking Changes:
+Bug Fixes:
 
-* Ruby < 3.0 is no longer supported. (Phil Pirozhkov, Jon Rowe, rspec/rspec-support#436, rspec/rspec#258)
-* Removed unused `RSpec::Support::ObjectFormatter::BigDecimalInspector`. (Jon Rowe, rspec/rspec#254)
-* Remove unsupported `RSpec::Support::RubyFeatures.supports_taint?` check. (Jon Rowe, rspec/rspec#255)
-* Remove unsupported `RSpec::Support::RubyFeatures.kw_arg_separation?` check. (Jon Rowe, rspec/rspec#256)
-* Remove unsupported `RSpec::Support::RubyFeatures.distincts_kw_args_from_positional_hash?` check. (Jon Rowe, rspec/rspec#257)
-
-Enhancements
-
-* Improve diff for `anything` matchers by hiding the value "anything" is matched
-  against. (Karl Heitmann, rspec/rspec-mocks#599)
+* Make `RSpec::Support::ReentrantMutex#synchronize` exit cleanly if the thread is killed while waiting
+  for the lock. (Sampo Kuokkanen, rspec/rspec#370)
 
 ### 3.13.8 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.7...rspec-support-v3.13.8)
 
 Bug Fixes:
 
-* Switch current thread data to alias/accessors to avoid issues with mocked systems.
-  (Jon Rowe, rspec/rspec#610)
 * Always return a boolean from `RSpec::Support::Ruby.rbx?` and
  `RSpec::Support::Ruby.truffleruby?` (Phil Pirozhkov, rspec/rspec-support#486)
+* Switch current thread data to alias/accessors to avoid issues with mocked systems.
+  (Samuel Williams, Jon Rowe, rspec/rspec#99)
 
 ### 3.13.7 / 2026-01-28
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-support-v3.13.6...rspec-support-v3.13.7)
 
 Bug Fixes:
+
 * Stop fuzzy matching causing false positives from Range objects. (Eric Mueller, rspec/rspec#298)
 
 ### 3.13.6 / 2025-08-18

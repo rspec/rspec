@@ -1,5 +1,5 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.7...main)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.8...main)
 
 Enhancements:
 
@@ -8,13 +8,6 @@ Enhancements:
 Breaking changes:
 
 * Support RR > 3.0, removes support for older versions. (Phil Pirozhkov, rspec/rspec#372)
-
-Bug Fixes:
-
-* Exclude examples matching any exclusion filter, rather than only those
-  matching all of them, so several areas such as slow, flaky and legacy
-  specs can be skipped at once. (Andrew Fader, rspec/rspec#358)
-* Ensure formatters properly close and reset output sync. (Ryan Ahearn, rspec/rspec#108)
 
 # 4.0.0.beta1 / 2026-02-18
 
@@ -62,6 +55,19 @@ Enhancements:
   (Baden Ashford, rspec/rspec-core#3085)
 * Expand `RSpec::Core::Configuration#warnings=` to take `:all`, `:deprecations_only` and `:none`
   options. (Jean Boussier, rspec/rspec#161)
+
+### 3.13.8 / 2026-12-30
+[Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.7...rspec-core-v3.13.8)
+
+Bug Fixes:
+
+* Exclude examples matching any exclusion filter, rather than only those
+  matching all of them, so several areas such as slow, flaky and legacy
+  specs can be skipped at once. (Andrew Fader, rspec/rspec#358)
+* Prevent a `NoMethodError` when an example has the same metadata as a
+  shared context also being included into the example.
+  (JinHyuk Sung, rspec/rspec#334)
+* Ensure formatters properly close and reset output sync. (Ryan Ahearn, rspec/rspec#108)
 
 ### 3.13.7 / 2026-11-06
 [Full Changelog](http://github.com/rspec/rspec/compare/rspec-core-v3.13.6...rspec-core-v3.13.7)

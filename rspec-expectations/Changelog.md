@@ -1,10 +1,5 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...main)
-
-Bug Fixes:
-
-* Forward `with` from aliased matchers when `Object#with` is defined after RSpec loads.
-  (Esteban Alzate, rspec/rspec#355)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.7...main)
 
 # 4.0.0.beta1 / 2026-02-18
 
@@ -33,12 +28,27 @@ Enhancements:
 * Improve the error message when using constraints with a negated `change` matcher.
   (Qingyu Chai, rspec/rspec#177)
 
+### 3.13.7 / 2026-12-30
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.6...rspec-expectations-v3.13.7)
+
+Bug Fixes:
+
+* Prevent `include` from trying to match non-iterable ranges, e.g. Floats. (@bclayman-sq, rspec/rspec#125)
+* Allow `RSpec::Matchers::DSL#chain` to take keyword arguments in the implementation block.
+  (@5hun-s, rspec/rspec#369)
+* Forward `with` from aliased matchers when `Object#with` is defined after RSpec loads.
+  (Esteban Alzate, rspec/rspec#355)
+* Prevent aliased matchers from overwriting expected values in their description when the expected
+  value matches the aliased matcher name. (Lucas Nestor, rspec/rspec#381)
+
 ### 3.13.6 / 2026-11-06
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.5...rspec-expectations-v3.13.6)
 
 Bug Fixes:
 
 * Declare unused block arguments to prevent a warning being issued. (Jon Rowe, rspec/rspec#349)
+* Make `include` short circuit when comparing strings to things which can't be co-erced into strings.
+  (Don Yin, rspec/rspec#354)
 
 ### 3.13.5 / 2025-05-27
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-expectations-v3.13.4...rspec-expectations-v3.13.5)

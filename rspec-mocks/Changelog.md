@@ -1,12 +1,5 @@
 ### Development
-[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.9...main)
-
-Bug Fixes:
-
-* Issue an error when configuring the response with a block on a negative expectation.
-  (Phil Pirozhkov, rspec/rspec#376)
-* Fix error message when the receive matcher is used with a block expectation
-  (Phil Pirozhkov, rspec/rspec#377)
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.10...main)
 
 # 4.0.0.beta1 / 2026-02-18
 
@@ -23,6 +16,16 @@ Breaking Changes:
 * Fix stubbing of prepended-only methods. (Lin Jen-Shin, rspec/rspec-mocks#1218)
 
 Note, 4.0.0.beta1 was released at the time of 3.13.7, and will contain contain bugfixes after that point.
+
+### 3.13.10 / 2026-12-30
+[Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.9...rspec-mocks-v3.13.10)
+
+Bug Fixes:
+
+* Issue an error when configuring the response with a block on a negative expectation.
+  (Phil Pirozhkov, rspec/rspec#376)
+* Fix error message when the receive matcher is used with a block expectation
+  (Phil Pirozhkov, rspec/rspec#377)
 
 ### 3.13.9 / 2026-11-06
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-mocks-v3.13.8...rspec-mocks-v3.13.9)
