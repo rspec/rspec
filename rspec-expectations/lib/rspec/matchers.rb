@@ -952,17 +952,16 @@ module RSpec
     HAS_REGEX = /^(?:have_)(.*)/
     DYNAMIC_MATCHER_REGEX = Regexp.union(BE_PREDICATE_REGEX, HAS_REGEX)
 
-    def method_missing(method, *args, &block)
+    def method_missing(method, ...)
       case method.to_s
       when BE_PREDICATE_REGEX
-        BuiltIn::BePredicate.new(method, *args, &block)
+        BuiltIn::BePredicate.new(method, ...)
       when HAS_REGEX
-        BuiltIn::Has.new(method, *args, &block)
+        BuiltIn::Has.new(method, ...)
       else
-        super
+        super(method, ...)
       end
     end
-    ruby2_keywords :method_missing if respond_to?(:ruby2_keywords, true)
 
     def respond_to_missing?(method, *)
       method =~ DYNAMIC_MATCHER_REGEX || super

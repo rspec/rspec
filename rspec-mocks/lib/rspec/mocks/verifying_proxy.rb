@@ -95,8 +95,8 @@ module RSpec
         method_reference[method_name].visibility
       end
 
-      def validate_arguments!(method_name, args)
-        @method_doubles[method_name].validate_arguments!(args)
+      def validate_arguments!(method_name, args, **kwargs)
+        @method_doubles[method_name].validate_arguments!(args, **kwargs)
       end
     end
 
@@ -154,15 +154,14 @@ module RSpec
         super.tap { |x| x.method_reference = @method_reference }
       end
 
-      def proxy_method_invoked(obj, *args, &block)
-        validate_arguments!(args)
+      def proxy_method_invoked(obj, *args, **kwargs, &block)
+        validate_arguments!(args, **kwargs)
         super
       end
-      ruby2_keywords :proxy_method_invoked if respond_to?(:ruby2_keywords, true)
 
-      def validate_arguments!(actual_args)
+      def validate_arguments!(actual_args, **kwargs)
         @method_reference.with_signature do |signature|
-          verifier = Support::StrictSignatureVerifier.new(signature, actual_args)
+          verifier = Support::StrictSignatureVerifier.new(signature, actual_args, **kwargs)
           raise ArgumentError, verifier.error_message unless verifier.valid?
         end
       end

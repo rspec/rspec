@@ -260,7 +260,6 @@ Style/ClassAndModuleChildren:
     - 'spec/rspec/support/source/node_spec.rb'
     - 'spec/rspec/support/source/token_spec.rb'
     - 'spec/rspec/support/source_spec.rb'
-    - 'spec/rspec/support/with_keywords_when_needed_spec.rb'
 
 # Offense count: 1
 # Cop supports --auto-correct.

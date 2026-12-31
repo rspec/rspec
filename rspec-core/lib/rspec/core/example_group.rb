@@ -322,12 +322,12 @@ module RSpec
       #
       #   @see SharedExampleGroup
       def self.define_nested_shared_group_method(new_name, report_label="behaves like")
-        idempotently_define_singleton_method(new_name) do |name, *args, &customization_block|
+        idempotently_define_singleton_method(new_name) do |name, *args, **kwargs, &customization_block|
           # Pass :caller so the :location metadata is set properly.
           # Otherwise, it'll be set to the next line because that's
           # the block's source_location.
           group = example_group("#{report_label} #{name}", :caller => (the_caller = caller(1, 1))) do
-            find_and_eval_shared("examples", name, the_caller.first, *args, &customization_block)
+            find_and_eval_shared("examples", name, the_caller.first, *args, **kwargs, &customization_block)
           end
           group.metadata[:shared_group_name] = name
           group
@@ -344,10 +344,10 @@ module RSpec
       # context.
       #
       # @see SharedExampleGroup
-      def self.include_context(name, *args)
+      def self.include_context(name, *args, **kwargs)
         issue_block_inclusion_error!("include_context") if block_given?
 
-        find_and_eval_shared("context", name, caller(1, 1).first, *args)
+        find_and_eval_shared("context", name, caller(1, 1).first, *args, **kwargs)
       end
 
       # Includes shared content mapped to `name` directly in the group in which
@@ -356,10 +356,10 @@ module RSpec
       # context.
       #
       # @see SharedExampleGroup
-      def self.include_examples(name, *args)
+      def self.include_examples(name, *args, **kwargs)
         issue_block_inclusion_error!("include_examples") if block_given?
 
-        find_and_eval_shared("examples", name, caller(1, 1).first, *args)
+        find_and_eval_shared("examples", name, caller(1, 1).first, *args, **kwargs)
       end
 
       # Clear memoized values when adding/removing examples
@@ -384,7 +384,7 @@ module RSpec
       end
 
       # @private
-      def self.find_and_eval_shared(label, name, inclusion_location, *args, &customization_block)
+      def self.find_and_eval_shared(label, name, inclusion_location, *args, **kwargs, &customization_block)
         shared_module = RSpec.world.shared_example_group_registry.find(parent_groups, name)
 
         unless shared_module
@@ -393,7 +393,7 @@ module RSpec
 
         shared_module.include_in(
           self, Metadata.relative_path(inclusion_location),
-          args, customization_block
+          args, customization_block, **kwargs
         )
       end
 
@@ -727,7 +727,7 @@ module RSpec
       # group block.
       WrongScopeError = Class.new(NoMethodError)
 
-      def self.method_missing(name, *args)
+      def self.method_missing(name, ...)
         if method_defined?(name)
           raise WrongScopeError,
                 "`#{name}` is not available on an example group (e.g. a " \
@@ -737,13 +737,13 @@ module RSpec
                 "`before`, `let`, etc)."
         end
 
-        super
+        super(name, ...)
       end
       private_class_method :method_missing
 
     private
 
-      def method_missing(name, *args)
+      def method_missing(name, ...)
         if self.class.respond_to?(name)
           raise WrongScopeError,
                 "`#{name}` is not available from within an example (e.g. an " \
@@ -752,9 +752,8 @@ module RSpec
                 "on an example group (e.g. a `describe` or `context` block)."
         end
 
-        super(name, *args)
+        super(name, ...)
       end
-      ruby2_keywords :method_missing if respond_to?(:ruby2_keywords, true)
     end
     # rubocop:enable Metrics/ClassLength
 

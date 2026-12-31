@@ -59,11 +59,10 @@ module RSpec
         MessageExpectation.public_instance_methods(false).each do |method|
           next if own_methods.include?(method)
 
-          define_method(method) do |*args, &block|
-            @recorded_customizations << ExpectationCustomization.new(method, args, block)
+          define_method(method) do |*args, **kwargs, &block|
+            @recorded_customizations << ExpectationCustomization.new(method, args, block, **kwargs)
             self
           end
-          ruby2_keywords(method) if respond_to?(:ruby2_keywords, true)
         end
 
       private

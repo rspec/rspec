@@ -5,14 +5,15 @@ module RSpec
       class ExpectationCustomization
         attr_accessor :block
 
-        def initialize(method_name, args, block)
+        def initialize(method_name, args, block, **kwargs)
           @method_name = method_name
           @args        = args
+          @kwargs      = kwargs
           @block       = block
         end
 
         def playback_onto(expectation)
-          expectation.__send__(@method_name, *@args, &@block)
+          expectation.__send__(@method_name, *@args, **@kwargs, &@block)
         end
       end
     end

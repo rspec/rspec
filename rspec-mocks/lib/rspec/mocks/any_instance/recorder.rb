@@ -129,10 +129,10 @@ module RSpec
         end
 
         # @private
-        def notify_received_message(_object, message, args, _blk)
+        def notify_received_message(_object, message, args, _blk, **kwargs)
           has_expectation = false
 
-          message_chains.each_unfulfilled_expectation_matching(message, *args) do |expectation|
+          message_chains.each_unfulfilled_expectation_matching(message, *args, **kwargs) do |expectation|
             has_expectation = true
             expectation.expectation_fulfilled!
           end
@@ -256,12 +256,11 @@ module RSpec
           recorder = self
           method_was_private = @klass.private_method_defined?(method_name)
 
-          @klass.define_method(method_name) do |*args, &blk|
+          @klass.define_method(method_name) do |*args, **kwargs, &blk|
             recorder.playback!(self, method_name)
-            __send__(method_name, *args, &blk)
+            __send__(method_name, *args, **kwargs, &blk)
           end
           @klass.__send__(:private, method_name) if method_was_private
-          @klass.__send__(:ruby2_keywords, method_name) if @klass.respond_to?(:ruby2_keywords, true)
         end
 
         def mark_invoked!(method_name)

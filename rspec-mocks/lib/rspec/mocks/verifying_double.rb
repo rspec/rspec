@@ -16,7 +16,7 @@ module RSpec
         end
       end
 
-      def method_missing(message, *args, &block)
+      def method_missing(message, *args, **kwargs, &block)
         # Null object conditional is an optimization. If not a null object,
         # validity of method expectations will have been checked at definition
         # time.
@@ -27,7 +27,7 @@ module RSpec
             __mock_proxy.ensure_publicly_implemented(message, self)
           end
 
-          __mock_proxy.validate_arguments!(message, args)
+          __mock_proxy.validate_arguments!(message, args, **kwargs)
         end
 
         super
@@ -36,19 +36,17 @@ module RSpec
       # Redefining `__send__` causes ruby to issue a warning.
       old, $VERBOSE = $VERBOSE, nil
       # rubocop:disable-next Naming/MethodName
-      def __send__(name, *args, &block)
+      def __send__(name, ...)
         @__sending_message = name
-        super
+        super(name, ...)
       ensure
         @__sending_message = nil
       end
-      ruby2_keywords :__send__ if respond_to?(:ruby2_keywords, true)
       $VERBOSE = old
 
-      def send(name, *args, &block)
-        __send__(name, *args, &block)
+      def send(name, ...)
+        __send__(name, ...)
       end
-      ruby2_keywords :send if respond_to?(:ruby2_keywords, true)
 
       def initialize(doubled_module, *args)
         @doubled_module = doubled_module

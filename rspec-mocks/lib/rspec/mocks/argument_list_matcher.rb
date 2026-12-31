@@ -42,11 +42,17 @@ module RSpec
       #
       # @see ArgumentMatchers
       # @see #args_match?
-      def initialize(*expected_args)
+      def initialize(*expected_args, **expected_kwargs)
         @expected_args = expected_args
+        @expected_args_have_keywords = !expected_kwargs.empty?
+        @expected_args += [expected_kwargs] unless expected_kwargs.empty?
         ensure_expected_args_valid!
       end
-      ruby2_keywords :initialize if respond_to?(:ruby2_keywords, true)
+
+      # @api private
+      def expects_keywords?
+        @expected_args_have_keywords
+      end
 
       # @api public
       # @param [Array] actual_args
@@ -55,7 +61,8 @@ module RSpec
       # position of the arguments passed to `new`.
       #
       # @see #initialize
-      def args_match?(*actual_args)
+      def args_match?(*actual_args, **actual_kwargs)
+        actual_args += [actual_kwargs] unless actual_kwargs.empty?
         expected_args = resolve_expected_args_based_on(actual_args)
 
         return false if expected_args.size != actual_args.size
@@ -64,14 +71,13 @@ module RSpec
         # If the expectation was set without keywords, e.g., with({a: 1}), then it fine to call it with either foo(a: 1) or foo({a: 1}).
         # This corresponds to Ruby semantics, as if the method was def foo(options).
         if Hash === expected_args.last && Hash === actual_args.last
-          if !Hash.ruby2_keywords_hash?(actual_args.last) && Hash.ruby2_keywords_hash?(expected_args.last)
+          if actual_kwargs.empty? && expects_keywords?
             return false
           end
         end
 
         Support::FuzzyMatcher.values_match?(expected_args, actual_args)
       end
-      ruby2_keywords :args_match? if respond_to?(:ruby2_keywords, true)
 
       # @private
       # Resolves abstract arg placeholders like `no_args` and `any_args` into

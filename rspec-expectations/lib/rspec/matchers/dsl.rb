@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-RSpec::Support.require_rspec_support "with_keywords_when_needed"
-
 module RSpec
   module Matchers
     # Defines the custom matcher DSL.
@@ -37,12 +35,11 @@ module RSpec
         end
         klass = options.fetch(:klass) { AliasedMatcher }
 
-        define_method(new_name) do |*args, &block|
-          matcher = __send__(old_name, *args, &block)
+        define_method(new_name) do |*args, **kwargs, &block|
+          matcher = __send__(old_name, *args, **kwargs, &block)
           matcher.matcher_name = new_name if matcher.respond_to?(:matcher_name=)
           klass.new(matcher, description_override)
         end
-        ruby2_keywords new_name if respond_to?(:ruby2_keywords, true)
       end
 
       # Defines a negated matcher. The returned matcher's `description` and `failure_message`
@@ -74,8 +71,8 @@ module RSpec
       # @see RSpec::Matchers
       def define(name, &declarations)
         warn_about_block_args(name, declarations)
-        define_method name do |*expected, &block_arg|
-          RSpec::Matchers::DSL::Matcher.new(name, declarations, self, *expected, &block_arg)
+        define_method name do |*expected, **expected_kwargs, &block_arg|
+          RSpec::Matchers::DSL::Matcher.new(name, declarations, self, *expected, **expected_kwargs, &block_arg)
         end
       end
       alias_method :matcher, :define
@@ -294,12 +291,12 @@ module RSpec
 
           definition = assign_attributes(attr_names) if attr_names.any?
 
-          define_user_override(method_name, definition) do |*args, &block|
-            super(*args, &block)
-            @chained_method_clauses.push([method_name, args])
+          define_user_override(method_name, definition) do |*args, **kwargs, &block|
+            super(*args, **kwargs, &block)
+            clause_args = kwargs.empty? ? args : args + [kwargs]
+            @chained_method_clauses.push([method_name, clause_args])
             self
           end
-          ruby2_keywords method_name if respond_to?(:ruby2_keywords, true)
         end
 
       private
@@ -417,10 +414,10 @@ module RSpec
         attr_reader :name
 
         # @api private
-        def initialize(name, declarations, matcher_execution_context, *expected, &block_arg)
+        def initialize(name, declarations, matcher_execution_context, *expected, **expected_kwargs, &block_arg)
           @name     = name
           @actual   = nil
-          @expected_as_array = expected
+          @expected_as_array = expected + (expected_kwargs.empty? ? [] : [expected_kwargs])
           @matcher_execution_context = matcher_execution_context
           @chained_method_clauses = []
           @block_arg = block_arg
@@ -432,7 +429,7 @@ module RSpec
 
               self
             end
-          RSpec::Support::WithKeywordsWhenNeeded.class_exec(klass, *expected, &declarations)
+          klass.class_exec(*expected, **expected_kwargs, &declarations)
         end
 
         # Provides the expected value. This will return an array if
@@ -479,16 +476,13 @@ module RSpec
         # rspec-rails so that it can define matchers that wrap
         # Rails' test helper methods, but it's also a useful
         # feature in its own right.
-        def method_missing(method, *args, &block)
+        def method_missing(method, ...)
           if @matcher_execution_context.respond_to?(method)
-            @matcher_execution_context.__send__ method, *args, &block
+            @matcher_execution_context.__send__(method, ...)
           else
-            super(method, *args, &block)
+            super(method, ...)
           end
         end
-        # The method_missing method should be refactored to pass kw args in RSpec 4
-        # then this can be removed
-        ruby2_keywords :method_missing if respond_to?(:ruby2_keywords, true)
       end
     end
   end
