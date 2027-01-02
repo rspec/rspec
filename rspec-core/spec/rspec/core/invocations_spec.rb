@@ -1,4 +1,5 @@
 require 'rspec/core/drb'
+require 'drb/drb'
 require 'rspec/core/bisect/coordinator'
 require 'rspec/core/project_initializer'
 
@@ -33,6 +34,32 @@ module RSpec::Core
           exit_code = run_invocation
 
           expect(drb_proxy).to have_received(:run).with(err, out)
+          expect(exit_code).to eq(0)
+        end
+      end
+
+      context 'when drb is not available' do
+        let(:runner) { instance_double(RSpec::Core::Runner, :run => 0) }
+
+        before do
+          allow(RSpec::Core::DRbLoader).to receive(:load!).and_raise(
+            RSpec::Core::DRbLoadError,
+            "The `drb` gem is required to run examples via DRb"
+          )
+          allow(RSpec::Core::Runner).to receive(:new).and_return(runner)
+        end
+
+        it "falls back to the local runner with a message" do
+          expect(RSpec::Core::DRbRunner).not_to receive(:new)
+
+          exit_code = run_invocation
+
+          expect(err.string).to include(
+            "The `drb` gem is required to run examples via DRb",
+            "Running in local process instead ..."
+          )
+          expect(RSpec::Core::Runner).to have_received(:new).with(configuration_options)
+          expect(runner).to have_received(:run).with(err, out)
           expect(exit_code).to eq(0)
         end
       end
@@ -98,6 +125,24 @@ module RSpec::Core
           exit_code = run_invocation
 
           expect(exit_code).to eq(0)
+        end
+      end
+
+      context "when drb cannot be loaded" do
+        before do
+          allow(RSpec::Core::Bisect::Coordinator).to receive(:bisect_with).and_raise(
+            RSpec::Core::DRbLoadError,
+            "The `drb` gem is required to run bisect with the shell runner"
+          )
+        end
+
+        it "reports the error and returns a failure exit code" do
+          exit_code = run_invocation
+
+          expect(err.string).to include(
+            "The `drb` gem is required to run bisect with the shell runner"
+          )
+          expect(exit_code).to eq(1)
         end
       end
 

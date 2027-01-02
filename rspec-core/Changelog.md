@@ -1,6 +1,10 @@
 ### Development
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.8...main)
 
+Enhancements:
+
+* Warn or fail if DRb is not available. (Phil Pirozhkov, rspec/rspec#383)
+
 # 4.0.0.beta2 / 2026-12-30
 [Full Changelog](https://github.com/rspec/rspec/compare/rspec-core-v3.13.8...rspec-core-v4.0.0.beta2)
 

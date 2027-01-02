@@ -1,4 +1,5 @@
 require 'rspec/core/bisect/server'
+require 'drb/drb'
 require 'support/formatter_support'
 
 module RSpec::Core
@@ -24,6 +25,24 @@ module RSpec::Core
       }.to raise_error("boom")
 
       expect(DRb).not_to have_running_server
+    end
+
+    context "when drb is not available" do
+      before do
+        allow(RSpec::Core::DRbLoader).to receive(:load!).and_raise(
+          RSpec::Core::DRbLoadError,
+          "The `drb` gem is required to run bisect with the shell runner"
+        )
+      end
+
+      it "raises the load error without masking it during cleanup" do
+        expect {
+          Bisect::Server.run {}
+        }.to raise_error(
+          RSpec::Core::DRbLoadError,
+          /The `drb` gem is required to run bisect with the shell runner/
+        )
+      end
     end
 
     context "when results are failed to be reported" do

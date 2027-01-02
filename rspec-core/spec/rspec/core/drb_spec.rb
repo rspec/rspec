@@ -1,4 +1,5 @@
 require 'rspec/core/drb'
+require 'drb/drb'
 
 RSpec.describe RSpec::Core::DRbRunner, :isolated_directory => true, :isolated_home => true, :type => :drb, :skip => RUBY_PLATFORM == 'java' do
   let(:config) { RSpec::Core::Configuration.new }
@@ -13,6 +14,21 @@ RSpec.describe RSpec::Core::DRbRunner, :isolated_directory => true, :isolated_ho
 
   def config_options(*args)
     RSpec::Core::ConfigurationOptions.new(args)
+  end
+
+  context "when drb is not available" do
+    before do
+      allow(RSpec::Core::DRbLoader).to receive(:load!).and_raise(
+        RSpec::Core::DRbLoadError,
+        "The `drb` gem is required to run examples via DRb"
+      )
+    end
+
+    it "raises a clear error" do
+      expect {
+        runner.run(err, out)
+      }.to raise_error(RSpec::Core::DRbLoadError, /run examples via DRb/)
+    end
   end
 
   context "without server running" do

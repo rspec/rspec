@@ -1,4 +1,4 @@
-require 'drb/drb'
+RSpec::Support.require_rspec_core "drb_loader"
 RSpec::Support.require_rspec_core "formatters/base_bisect_formatter"
 
 module RSpec
@@ -14,6 +14,8 @@ module RSpec
       # @private
       class BisectDRbFormatter < BaseBisectFormatter
         def initialize(_output)
+          DRbLoader.load!("use the `bisect-drb` formatter")
+
           drb_uri = "druby://localhost:#{RSpec.configuration.drb_port}"
           @bisect_server = DRbObject.new_with_uri(drb_uri)
           RSpec.configuration.files_or_directories_to_run = @bisect_server.files_or_directories_to_run

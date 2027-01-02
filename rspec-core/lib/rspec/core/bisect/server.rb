@@ -1,6 +1,5 @@
-require 'drb/drb'
-require 'drb/acl'
 RSpec::Support.require_rspec_core "bisect/utilities"
+RSpec::Support.require_rspec_core "drb_loader"
 
 module RSpec
   module Core
@@ -32,6 +31,8 @@ module RSpec
         end
 
         def start
+          DRbLoader.load!("run bisect with the shell runner")
+
           # Only allow remote DRb requests from this machine.
           DRb.install_acl ACL.new(%w[ deny all allow localhost allow 127.0.0.1 allow ::1 ])
 
@@ -40,7 +41,7 @@ module RSpec
         end
 
         def stop
-          @drb.stop_service
+          @drb&.stop_service
         end
 
         def drb_port
