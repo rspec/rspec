@@ -26,7 +26,7 @@ end
 #
 
 gem 'bigdecimal', :require => false if RUBY_VERSION.to_f >= 3.3
-gem 'drb' if RUBY_VERSION.to_f >= 3.3
+gem 'drb', :require => false if RUBY_VERSION.to_f >= 3.3
 gem 'tsort', '0.1.0' if RUBY_VERSION.to_f < 3.1
 
 #

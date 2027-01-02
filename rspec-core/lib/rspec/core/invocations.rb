@@ -1,3 +1,5 @@
+RSpec::Support.require_rspec_core "drb_loader"
+
 module RSpec
   module Core
     # @private
@@ -15,6 +17,13 @@ module RSpec
       class DRbWithFallback
         def call(options, err, out)
           require 'rspec/core/drb'
+          begin
+            DRbLoader.load!("run examples via DRb")
+          rescue DRbLoadError => e
+            err.puts "#{e.message} Running in local process instead ..."
+            return RSpec::Core::Runner.new(options).run(err, out)
+          end
+
           begin
             return DRbRunner.new(options).run(err, out)
           rescue DRb::DRbConnError
@@ -38,6 +47,9 @@ module RSpec
           )
 
           runner.exit_code(success)
+        rescue DRbLoadError => e
+          err.puts e.message
+          runner.exit_code(false)
         end
 
       private

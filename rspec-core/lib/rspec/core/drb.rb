@@ -1,4 +1,4 @@
-require 'drb/drb'
+RSpec::Support.require_rspec_core "drb_loader"
 
 module RSpec
   module Core
@@ -14,6 +14,8 @@ module RSpec
       end
 
       def run(err, out)
+        DRbLoader.load!("run examples via DRb")
+
         begin
           DRb.start_service("druby://localhost:0")
         rescue SocketError, Errno::EADDRNOTAVAIL
